@@ -1822,6 +1822,24 @@ originally written, now corrected above for motors/servos):**
 
 ## Future idea, not started
 
+- **Play Store release and monetization: PAUSED until the emDroid
+  launch completes** (decided with Dave). Plan when resumed:
+  - Free app plus a one-time "Pro" unlock via Play Billing Library
+    9.1.0 (one-time product). No ads: banner/interstitial revenue for a
+    niche utility app is small (roughly $20-35/day per 1K DAU, about
+    half that outside Tier-1 markets) and hurts the hardware-control UX.
+  - Purchase flow: verify, grant entitlement, then acknowledge within 3
+    days. Restore by re-querying purchases on billing connect and on
+    app foreground.
+  - Settle the package name BEFORE the first upload (permanent after
+    publish): ESePAD rename vs keeping `com.espad32.controller`.
+  - Personal developer accounts created after Nov 13, 2023 need a
+    closed test (12 testers, 14 days) before production access,
+    likely per app. emDroid's closed-test experience should ease this.
+  - Still untested on real hardware: bidirectional drive, pan/tilt,
+    on-screen joystick routing, draggable toolbar. Retest before
+    release.
+
 - **Pending rename: "ESPad32" → "ESePAD"** (noted directly, not yet
   started). Worth splitting into two genuinely different scopes before
   treating this as one task, since their risk profiles are completely
