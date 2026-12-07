@@ -3,12 +3,12 @@
     activity_controls.xml
 
     Same visual language as activity_pin_mapper.xml (dark background,
-    amber accent) for consistency between the two screens.
+    cyan accent) for consistency between the two screens.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F1215">
+    android:background="#07131C">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,21 +17,25 @@
         android:padding="16dp">
 
         <!-- Profile switcher -->
-        <LinearLayout
-            android:id="@+id/controlsProfileTabContainer"
+        <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:background="#181D23"
-            android:padding="4dp"
-            android:layout_marginBottom="16dp" />
+            android:scrollbars="none"
+            android:layout_marginBottom="14dp">
+            <LinearLayout
+                android:id="@+id/controlsProfileTabContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="BUTTONS"
-            android:textColor="#5F6A73"
-            android:textSize="11sp"
+            android:textColor="#7FD6E6"
+            android:textStyle="bold"
+            android:textSize="12sp"
             android:letterSpacing="0.1"
             android:layout_marginBottom="8dp" />
 
@@ -46,7 +50,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="No buttons yet. Tap &quot;Add Button&quot; below — only pins mapped as a digital output (like an LED) can back a button right now."
-            android:textColor="#5F6A73"
+            android:textColor="#8FB3C0"
             android:textSize="12sp"
             android:padding="16dp"
             android:visibility="gone" />
@@ -56,8 +60,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="+ Add Button"
-            android:backgroundTint="#E3A458"
-            android:textColor="#1A1408"
+            android:backgroundTint="@null"
+            android:minHeight="56dp"
+            android:textStyle="bold"
+            android:textColor="#04202B"
             android:layout_marginTop="12dp" />
 
         <!-- Log console -->
@@ -65,7 +71,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="LOG"
-            android:textColor="#4A525A"
+            android:textColor="#7FD6E6"
             android:textSize="10sp"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="6dp" />
@@ -76,8 +82,8 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:textSize="11sp"
-            android:textColor="#9AA4AD"
-            android:background="#0B0D10"
+            android:textColor="#9FE8F2"
+            android:background="#050E15"
             android:padding="10dp" />
 
     </LinearLayout>

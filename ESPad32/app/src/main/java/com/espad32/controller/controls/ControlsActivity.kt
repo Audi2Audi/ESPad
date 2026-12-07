@@ -1,5 +1,7 @@
 package com.espad32.controller.controls
 
+import com.espad32.controller.UiStyle
+import com.espad32.controller.roundedBg
 import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
@@ -46,6 +48,7 @@ class ControlsActivity : AppCompatActivity() {
         logText = findViewById(R.id.controlsLogText)
 
         findViewById<Button>(R.id.addButtonBtn).setOnClickListener { showAddButtonDialog() }
+        findViewById<Button>(R.id.addButtonBtn).also { UiStyle.pill(it, filled = true) }
 
         buildProfileTabs()
         val available = ProfileResolver.allProfiles(this)
@@ -65,17 +68,14 @@ class ControlsActivity : AppCompatActivity() {
                 text = profile.displayName
                 textSize = 12.5f
                 isAllCaps = false
-                setBackgroundColor(
-                    if (profile.key == currentProfile.key) Color.parseColor("#262D35")
-                    else Color.TRANSPARENT
-                )
+                UiStyle.pill(this, selected = (profile.key == currentProfile.key)); setPadding((18 * resources.displayMetrics.density).toInt(), 0, (18 * resources.displayMetrics.density).toInt(), 0)
                 setTextColor(
-                    if (profile.key == currentProfile.key) Color.parseColor("#E3A458")
-                    else Color.parseColor("#8A939C")
+                    if (profile.key == currentProfile.key) Color.parseColor("#00E5FF")
+                    else Color.parseColor("#8FB3C0")
                 )
                 setOnClickListener { loadProfile(profile) }
             }
-            val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (48 * resources.displayMetrics.density).toInt()).apply { marginEnd = (8 * resources.displayMetrics.density).toInt() }
             profileTabContainer.addView(tab, params)
         }
     }
@@ -121,13 +121,13 @@ class ControlsActivity : AppCompatActivity() {
         val canMoveDown = index in 0 until (buttons.size - 1)
         col.addView(TextView(this).apply {
             text = "▲"; textSize = 11f
-            setTextColor(Color.parseColor(if (canMoveUp) "#8A939C" else "#333940"))
+            setTextColor(Color.parseColor(if (canMoveUp) "#8FB3C0" else "#2A4452"))
             setPadding(12, 2, 12, 2)
             if (canMoveUp) setOnClickListener { moveButton(index, index - 1) }
         })
         col.addView(TextView(this).apply {
             text = "▼"; textSize = 11f
-            setTextColor(Color.parseColor(if (canMoveDown) "#8A939C" else "#333940"))
+            setTextColor(Color.parseColor(if (canMoveDown) "#8FB3C0" else "#2A4452"))
             setPadding(12, 2, 12, 2)
             if (canMoveDown) setOnClickListener { moveButton(index, index + 1) }
         })
@@ -155,8 +155,9 @@ class ControlsActivity : AppCompatActivity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(20, 18, 20, 18)
-            setBackgroundColor(Color.parseColor(if (isOn) "#231C14" else "#181D23"))
+            setPadding(28, 18, 28, 18)
+            minimumHeight = (64 * resources.displayMetrics.density).toInt()
+            roundedBg(Color.parseColor(if (isOn) "#003850" else "#0E2230"))
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             )
@@ -170,20 +171,20 @@ class ControlsActivity : AppCompatActivity() {
         }
         infoCol.addView(TextView(this).apply {
             text = btn.label
-            setTextColor(Color.parseColor("#E7EBEE"))
+            setTextColor(Color.parseColor("#E6F4F8"))
             textSize = 14f
         })
         infoCol.addView(TextView(this).apply {
             text = "${role?.label ?: btn.roleKey} · GPIO ${gpio ?: "?"} · ${btn.controlType.name.lowercase()}"
-            setTextColor(Color.parseColor("#5F6A73"))
+            setTextColor(Color.parseColor("#8FB3C0"))
             textSize = 10.5f
         })
 
         val toggleBtn = Button(this).apply {
             text = if (btn.controlType == ControlType.MOMENTARY) "HOLD" else (if (isOn) "ON" else "OFF")
             textSize = 12f
-            setBackgroundColor(Color.parseColor(if (isOn) "#E3A458" else "#262D35"))
-            setTextColor(Color.parseColor(if (isOn) "#1A1408" else "#8A939C"))
+            roundedBg(Color.parseColor(if (isOn) "#00E5FF" else "#123B4C"))
+            setTextColor(Color.parseColor(if (isOn) "#04202B" else "#8FB3C0"))
             if (btn.controlType == ControlType.MOMENTARY) {
                 // Real press/release, not a tap — a horn/buzzer should
                 // stop the moment you lift your finger, not stay on
@@ -222,7 +223,7 @@ class ControlsActivity : AppCompatActivity() {
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(20, 18, 20, 12)
-            setBackgroundColor(Color.parseColor("#181D23"))
+            roundedBg(Color.parseColor("#0E2230"))
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             )
@@ -240,17 +241,17 @@ class ControlsActivity : AppCompatActivity() {
         }
         infoCol.addView(TextView(this).apply {
             text = btn.label
-            setTextColor(Color.parseColor("#E7EBEE"))
+            setTextColor(Color.parseColor("#E6F4F8"))
             textSize = 14f
         })
         infoCol.addView(TextView(this).apply {
             text = "${role?.label ?: btn.roleKey} · GPIO ${gpio ?: "?"} · ${if (isServo) "servo" else "pwm"}"
-            setTextColor(Color.parseColor("#5F6A73"))
+            setTextColor(Color.parseColor("#8FB3C0"))
             textSize = 10.5f
         })
         val valueLabel = TextView(this).apply {
             text = if (isServo) "${currentValue}°" else currentValue.toString()
-            setTextColor(Color.parseColor("#E3A458"))
+            setTextColor(Color.parseColor("#00E5FF"))
             textSize = 16f
             setPadding(16, 0, 0, 0)
         }
@@ -370,14 +371,14 @@ class ControlsActivity : AppCompatActivity() {
                 behaviorContainer.addView(TextView(this).apply {
                     text = "Slider (0-255) — the only option for a PWM function"
                     textSize = 11f
-                    setTextColor(Color.parseColor("#5F6A73"))
+                    setTextColor(Color.parseColor("#8FB3C0"))
                 })
             } else if (selectedRole.type == RoleType.SERVO) {
                 selectedType = ControlType.SLIDER
                 behaviorContainer.addView(TextView(this).apply {
                     text = "Slider (0-180°) — the only option for a servo function"
                     textSize = 11f
-                    setTextColor(Color.parseColor("#5F6A73"))
+                    setTextColor(Color.parseColor("#8FB3C0"))
                 })
             } else if (selectedRole.type == RoleType.AUDIO_SIGNAL) {
                 selectedType = ControlType.MOMENTARY
@@ -385,7 +386,7 @@ class ControlsActivity : AppCompatActivity() {
                     text = "Tap to play — the only option for an audio signal function " +
                         "(fire-and-forget, a persistent on/off Toggle wouldn't make sense here)"
                     textSize = 11f
-                    setTextColor(Color.parseColor("#5F6A73"))
+                    setTextColor(Color.parseColor("#8FB3C0"))
                 })
             } else {
                 selectedType = ControlType.TOGGLE
@@ -409,7 +410,7 @@ class ControlsActivity : AppCompatActivity() {
             roleRowViews.forEach { (key, rowView) ->
                 val isSelected = key == selectedRole.key
                 rowView.setBackgroundColor(
-                    Color.parseColor(if (isSelected) "#262D35" else "#181D23")
+                    Color.parseColor(if (isSelected) "#123B4C" else "#0E2230")
                 )
             }
         }
@@ -431,13 +432,13 @@ class ControlsActivity : AppCompatActivity() {
             }
             row.addView(TextView(this).apply {
                 text = role.label
-                setTextColor(Color.parseColor("#E7EBEE"))
+                setTextColor(Color.parseColor("#E6F4F8"))
                 textSize = 13f
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
             row.addView(TextView(this).apply {
                 text = typeTag
-                setTextColor(Color.parseColor("#5F6A73"))
+                setTextColor(Color.parseColor("#8FB3C0"))
                 textSize = 11f
             })
             row.setOnClickListener {

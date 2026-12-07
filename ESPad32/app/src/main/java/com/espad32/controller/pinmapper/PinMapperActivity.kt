@@ -15,6 +15,8 @@ import org.json.JSONArray
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.espad32.controller.R // adjust if your R class lives elsewhere
+import com.espad32.controller.UiStyle
+import com.espad32.controller.roundedBg
 
 class PinMapperActivity : AppCompatActivity() {
 
@@ -58,6 +60,13 @@ class PinMapperActivity : AppCompatActivity() {
         findViewById<Button>(R.id.syncFromDeviceButton).setOnClickListener { confirmSyncFromDevice() }
         findViewById<Button>(R.id.addRoleButton).setOnClickListener { showAddRoleDialog() }
 
+        findViewById<Button>(R.id.saveButton).also { UiStyle.pill(it, filled = true) }
+        findViewById<Button>(R.id.resetButton).also { UiStyle.pill(it) }
+        findViewById<Button>(R.id.syncFromDeviceButton).also { UiStyle.pill(it) }
+        findViewById<Button>(R.id.addRoleButton).also { UiStyle.pill(it, selected = false); it.background = UiStyle.shape(this, Color.TRANSPARENT, UiStyle.ACCENT, 2f, 40f) }
+        UiStyle.card(logText, 20f, UiStyle.LOG_BG)
+        logText.setPadding(UiStyle.dp(this, 14f), UiStyle.dp(this, 14f), UiStyle.dp(this, 14f), UiStyle.dp(this, 14f))
+
         buildProfileTabs()
         val available = ProfileResolver.allProfiles(this)
         val activeKey = com.espad32.controller.controls.ActiveProfile.get(this, Profiles.TRAIN.key)
@@ -84,13 +93,10 @@ class PinMapperActivity : AppCompatActivity() {
                 text = profile.displayName
                 textSize = 12.5f
                 isAllCaps = false
-                setBackgroundColor(
-                    if (profile.key == currentProfile.key) Color.parseColor("#262D35")
-                    else Color.TRANSPARENT
-                )
+                UiStyle.pill(this, selected = (profile.key == currentProfile.key)); setPadding((18 * resources.displayMetrics.density).toInt(), 0, (18 * resources.displayMetrics.density).toInt(), 0)
                 setTextColor(
-                    if (profile.key == currentProfile.key) Color.parseColor("#E3A458")
-                    else Color.parseColor("#8A939C")
+                    if (profile.key == currentProfile.key) Color.parseColor("#00E5FF")
+                    else Color.parseColor("#8FB3C0")
                 )
                 setOnClickListener { loadProfile(profile) }
                 setOnLongClickListener {
@@ -98,7 +104,7 @@ class PinMapperActivity : AppCompatActivity() {
                     true
                 }
             }
-            val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (48 * resources.displayMetrics.density).toInt()).apply { marginEnd = (8 * resources.displayMetrics.density).toInt() }
             profileTabContainer.addView(tab, params)
         }
 
@@ -106,8 +112,8 @@ class PinMapperActivity : AppCompatActivity() {
             text = "+"
             textSize = 14f
             isAllCaps = false
-            setBackgroundColor(Color.TRANSPARENT)
-            setTextColor(Color.parseColor("#E3A458"))
+            UiStyle.pill(this)
+            setTextColor(Color.parseColor("#00E5FF"))
             setOnClickListener { showAddDeviceDialog() }
         }
         profileTabContainer.addView(
@@ -142,7 +148,7 @@ class PinMapperActivity : AppCompatActivity() {
 
         container.addView(TextView(this).apply {
             text = "— or set up quickly below —"
-            setTextColor(Color.parseColor("#5F6A73"))
+            setTextColor(Color.parseColor("#8FB3C0"))
             textSize = 11f
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(0, 4, 0, 16)
@@ -187,7 +193,7 @@ class PinMapperActivity : AppCompatActivity() {
         // install) instead of building it from scratch.
         container.addView(TextView(this).apply {
             text = "— or —"
-            setTextColor(Color.parseColor("#5F6A73"))
+            setTextColor(Color.parseColor("#8FB3C0"))
             textSize = 11f
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(0, 20, 0, 4)
@@ -277,7 +283,7 @@ class PinMapperActivity : AppCompatActivity() {
                 text = "Which IP should \"${profile.displayName}\" connect to? " +
                     "Leave blank to not remember one for this device."
                 textSize = 12f
-                setTextColor(Color.parseColor("#8A939C"))
+                setTextColor(Color.parseColor("#8FB3C0"))
                 setPadding(0, 0, 0, 16)
             })
             addView(input)
@@ -373,17 +379,14 @@ class PinMapperActivity : AppCompatActivity() {
                 text = board.displayName
                 textSize = 11f
                 isAllCaps = false
-                setBackgroundColor(
-                    if (board.key == currentBoardKey) Color.parseColor("#262D35")
-                    else Color.TRANSPARENT
-                )
+                UiStyle.pill(this, selected = (board.key == currentBoardKey)); setPadding((18 * resources.displayMetrics.density).toInt(), 0, (18 * resources.displayMetrics.density).toInt(), 0)
                 setTextColor(
-                    if (board.key == currentBoardKey) Color.parseColor("#E3A458")
-                    else Color.parseColor("#8A939C")
+                    if (board.key == currentBoardKey) Color.parseColor("#00E5FF")
+                    else Color.parseColor("#8FB3C0")
                 )
                 setOnClickListener { switchBoard(board) }
             }
-            val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()).apply { marginEnd = (8 * resources.displayMetrics.density).toInt() }
             boardTabContainer.addView(tab, params)
         }
     }
@@ -449,71 +452,55 @@ class PinMapperActivity : AppCompatActivity() {
     private fun renderBoard() {
         boardContainer.removeAllViews()
         val board = Boards.byKey(currentBoardKey)
-        boardSectionLabel.text = "DEVICE — ${board.displayName.uppercase()}"
-        boardContainer.addView(buildHeaderColumn(board.leftHeader))
-        boardContainer.addView(buildHeaderColumn(board.rightHeader))
+        boardSectionLabel.text = "PINOUT — ${board.displayName.uppercase()} · TOP VIEW"
+        UiStyle.card(boardContainer, 24f)
+
+        val view = PinoutView(this).apply {
+            this.board = board
+            assigned = assignments.entries
+                .filter { it.value != null }
+                .associate { it.value!! to (effectiveRoles().find { r -> r.key == it.key }?.label ?: it.key) }
+            selecting = pendingRoleKey != null
+            onPinTap = { pin -> if (pendingRoleKey != null && pin.status != PinStatus.INPUT_ONLY && pin.gpio != null) onPinTapped(pin) }
+        }
+        boardContainer.addView(
+            view,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        )
+        boardContainer.addView(buildLegend())
     }
 
-    private fun buildHeaderColumn(pins: List<BoardPin>): LinearLayout {
-        val col = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+    private fun buildLegend(): View {
+        val items = listOf(
+            "#00E5FF" to "In use", "#E3A458" to "Boot pin", "#3FBF7F" to "Free GPIO",
+            "#5F7F8C" to "Input only", "#B58CFF" to "USB serial", "#C96A6A" to "Power / reset"
+        )
+        val d = resources.displayMetrics.density
+        val grid = android.widget.GridLayout(this).apply {
+            columnCount = 2
+            setPadding(0, (10 * d).toInt(), 0, 0)
         }
-        pins.forEach { pin -> col.addView(buildPinRow(pin)) }
-        return col
-    }
-
-    private fun buildPinRow(pin: BoardPin): View {
-        val assignedRole = pin.gpio?.let { gpio -> assignments.entries.find { it.value == gpio }?.key }
-        val pinClickable = pendingRoleKey != null && pin.status != PinStatus.INPUT_ONLY && pin.gpio != null
-
-        val dotColor = when {
-            pin.gpio == null -> "#333A41"
-            assignedRole != null -> "#E3A458"
-            pin.status == PinStatus.AVAILABLE -> "#2A3D31"
-            pin.status == PinStatus.STRAPPING -> "#3A2F22"
-            pin.status == PinStatus.INPUT_ONLY -> "#3A2528"
-            pin.status == PinStatus.UART -> "#262B30"
-            else -> "#333A41"
-        }
-
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(6, 4, 6, 4)
-            setBackgroundColor(
-                if (assignedRole != null) Color.parseColor("#231C14") else Color.TRANSPARENT
-            )
-            isClickable = pinClickable
-            if (pinClickable) {
-                setOnClickListener { onPinTapped(pin) }
+        items.forEach { (hex, name) ->
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, (4 * d).toInt(), (12 * d).toInt(), (4 * d).toInt())
             }
-        }
-
-        val dot = View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(20, 20).apply { marginEnd = 10 }
-            setBackgroundColor(Color.parseColor(dotColor))
-        }
-
-        val labelCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val silk = TextView(this).apply {
-            text = pin.silkLabel
-            textSize = 11f
-            setTextColor(if (pin.gpio == null) Color.parseColor("#5A6169") else Color.parseColor("#E7EBEE"))
-        }
-        labelCol.addView(silk)
-        if (assignedRole != null) {
-            val roleLabel = TextView(this).apply {
-                text = effectiveRoles().find { it.key == assignedRole }?.label ?: assignedRole
-                textSize = 9f
-                setTextColor(Color.parseColor("#E3A458"))
+            val dot = View(this).apply {
+                background = UiStyle.shape(this@PinMapperActivity, Color.TRANSPARENT, Color.parseColor(hex), 2.5f, 8f)
             }
-            labelCol.addView(roleLabel)
+            cell.addView(dot, LinearLayout.LayoutParams((14 * d).toInt(), (14 * d).toInt()).apply { marginEnd = (8 * d).toInt() })
+            cell.addView(TextView(this).apply {
+                text = name
+                textSize = 12.5f
+                setTextColor(Color.parseColor("#B7D4DD"))
+            })
+            grid.addView(cell, android.widget.GridLayout.LayoutParams(
+                android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
+                android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
+            ).apply { width = 0 })
         }
-
-        row.addView(dot)
-        row.addView(labelCol)
-        return row
+        return grid
     }
 
     private fun onPinTapped(pin: BoardPin) {
@@ -596,7 +583,7 @@ class PinMapperActivity : AppCompatActivity() {
             val groupLabel = TextView(this).apply {
                 text = group.uppercase()
                 textSize = 10.5f
-                setTextColor(Color.parseColor("#E3A458"))
+                setTextColor(Color.parseColor("#00E5FF"))
                 setPadding(0, 12, 0, 6)
             }
             roleContainer.addView(groupLabel)
@@ -614,9 +601,10 @@ class PinMapperActivity : AppCompatActivity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(24, 20, 24, 20)
-            setBackgroundColor(
-                Color.parseColor(if (isPending) "#231C14" else "#181D23")
+            setPadding(32, 20, 24, 20)
+            minimumHeight = (64 * resources.displayMetrics.density).toInt()
+            roundedBg(
+                Color.parseColor(if (isPending) "#003850" else "#0E2230")
             )
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -652,7 +640,7 @@ class PinMapperActivity : AppCompatActivity() {
 
         val nameView = TextView(this).apply {
             text = role.label
-            setTextColor(Color.parseColor("#E7EBEE"))
+            setTextColor(Color.parseColor("#E6F4F8"))
             textSize = 13f
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
@@ -689,22 +677,21 @@ class PinMapperActivity : AppCompatActivity() {
             }
         }
 
-        val spinner = Spinner(this).apply {
-            adapter = ArrayAdapter(
-                this@PinMapperActivity, android.R.layout.simple_spinner_item, options.map { it.first }
-            ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        val pillView = TextView(this).apply {
+            val risky = gpio != null && board.findByGpio(gpio)?.let { PinValidation.isRisky(it) } == true
+            text = (if (gpio != null) "GPIO $gpio${if (risky) " ⚠" else ""}" else "Select GPIO") + "  ▾"
+            textSize = 15f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            minHeight = (44 * resources.displayMetrics.density).toInt()
+            setPadding((18 * resources.displayMetrics.density).toInt(), 0, (14 * resources.displayMetrics.density).toInt(), 0)
+            setTextColor(Color.parseColor(if (gpio == null) "#8FB3C0" else if (risky) "#E3A458" else "#00E5FF"))
+            if (gpio == null) UiStyle.pill(this, dashed = true)
+            else if (risky) UiStyle.pill(this, warn = true)
+            else { background = UiStyle.shape(this@PinMapperActivity, UiStyle.SURFACE_HI, UiStyle.BORDER_HI, 1f, 40f) }
+            setOnClickListener { showGpioPicker(role, options, gpio) }
         }
-        val initialIndex = options.indexOfFirst { it.second == gpio }.let { if (it >= 0) it else 0 }
-        spinner.setSelection(initialIndex, false)
-        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                val selectedGpio = options[position].second
-                if (selectedGpio == gpio) return // initial fire / re-selecting current value — no-op
-                assignGpioToRole(role.key, selectedGpio)
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
-        row.addView(spinner)
+        row.addView(pillView)
 
         // Dedicated "clear this pin" button — replaces the delete icon's
         // old spot on the right. Only shown once something's actually
@@ -713,7 +700,7 @@ class PinMapperActivity : AppCompatActivity() {
             val clearBtn = TextView(this).apply {
                 text = "✕"
                 textSize = 14f
-                setTextColor(Color.parseColor("#8A939C"))
+                setTextColor(Color.parseColor("#8FB3C0"))
                 setPadding(24, 0, 0, 0)
                 setOnClickListener {
                     assignGpioToRole(role.key, null)
@@ -727,6 +714,93 @@ class PinMapperActivity : AppCompatActivity() {
             true
         }
         return row
+    }
+
+    /** Big-tap-target GPIO chooser; replaces the old tiny spinner dropdown. */
+    private fun showGpioPicker(role: PinRoleDef, options: List<Pair<String, Int?>>, current: Int?) {
+        val d = resources.displayMetrics.density
+        val board = Boards.byKey(currentBoardKey)
+        val holder = assignments.entries.filter { it.value != null }.associate { it.value!! to it.key }
+        val dialog = AlertDialog.Builder(this).create()
+
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((16 * d).toInt(), (20 * d).toInt(), (16 * d).toInt(), (12 * d).toInt())
+            UiStyle.card(this, 28f)
+        }
+        col.addView(TextView(this).apply {
+            text = role.label
+            textSize = 20f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setTextColor(UiStyle.TEXT)
+        })
+        col.addView(TextView(this).apply {
+            text = "Choose a GPIO pin on the ${board.displayName}"
+            textSize = 13.5f
+            setTextColor(UiStyle.MUTED)
+            setPadding(0, (4 * d).toInt(), 0, (12 * d).toInt())
+        })
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        options.filter { it.second != null }.forEach { (label, g) ->
+            val pin = board.findByGpio(g!!)
+            val risky = pin != null && PinValidation.isRisky(pin)
+            val usedBy = holder[g]?.takeIf { it != role.key }?.let { k -> effectiveRoles().find { it.key == k }?.label ?: k }
+            val selected = g == current
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = (56 * d).toInt()
+                setPadding((20 * d).toInt(), 0, (20 * d).toInt(), 0)
+                when {
+                    selected -> UiStyle.pill(this, selected = true)
+                    risky -> UiStyle.pill(this, warn = true)
+                    else -> background = UiStyle.shape(this@PinMapperActivity, UiStyle.SURFACE_HI, UiStyle.BORDER_HI, 1f, 22f)
+                }
+                setOnClickListener { dialog.dismiss(); if (!selected) assignGpioToRole(role.key, g) }
+            }
+            item.addView(TextView(this).apply {
+                text = label
+                textSize = 17f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setTextColor(if (selected) UiStyle.ACCENT else if (risky) UiStyle.WARN else UiStyle.TEXT)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            item.addView(TextView(this).apply {
+                text = when {
+                    selected -> "Selected ✓"
+                    usedBy != null -> "in use · $usedBy"
+                    risky -> "boot pin"
+                    else -> "free"
+                }
+                textSize = 12.5f
+                setTextColor(if (usedBy != null) UiStyle.MUTED else if (risky) UiStyle.WARN else UiStyle.MUTED)
+            })
+            list.addView(item, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (8 * d).toInt() })
+        }
+        col.addView(
+            android.widget.ScrollView(this).apply { addView(list) },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        )
+        col.addView(TextView(this).apply {
+            text = "Cancel"
+            textSize = 16f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(UiStyle.ON_ACCENT)
+            minHeight = (52 * d).toInt()
+            UiStyle.pill(this, filled = true)
+            setOnClickListener { dialog.dismiss() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (6 * d).toInt() })
+
+        dialog.setView(col)
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.92f).toInt(),
+            (resources.displayMetrics.heightPixels * 0.82f).toInt()
+        )
     }
 
     private fun showAddRoleDialog() {
@@ -761,11 +835,11 @@ class PinMapperActivity : AppCompatActivity() {
         fun highlightSelected() {
             typeButtons.forEach { (t, btn) ->
                 if (t == selectedType) {
-                    btn.setBackgroundColor(Color.parseColor("#262D35"))
-                    btn.setTextColor(Color.parseColor("#E3A458"))
+                    btn.setBackgroundColor(Color.parseColor("#123B4C"))
+                    btn.setTextColor(Color.parseColor("#00E5FF"))
                 } else {
                     btn.setBackgroundColor(Color.TRANSPARENT)
-                    btn.setTextColor(Color.parseColor("#8A939C"))
+                    btn.setTextColor(Color.parseColor("#8FB3C0"))
                 }
             }
         }
@@ -834,7 +908,7 @@ class PinMapperActivity : AppCompatActivity() {
                 "Audio Signal plays a fixed embedded test tone over I2S (BCLK/LRCLK/DIN " +
                 "are firmware-fixed, not assignable here) — no real pin to pick, so none is shown."
             textSize = 11f
-            setTextColor(Color.parseColor("#5F6A73"))
+            setTextColor(Color.parseColor("#8FB3C0"))
             setPadding(0, 20, 0, 0)
         }
         container.addView(noteText)
