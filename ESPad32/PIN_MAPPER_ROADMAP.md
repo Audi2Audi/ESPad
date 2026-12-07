@@ -1822,8 +1822,8 @@ originally written, now corrected above for motors/servos):**
 
 ## Future idea, not started
 
-- **Play Store release and monetization: PAUSED until the emDroid
-  launch completes** (decided with Dave). Plan when resumed:
+- **Play Store release and monetization: was paused for the emDroid
+  launch (emDroid went live Dec 6 2026, so this can resume)** (decided with Dave). Plan when resumed:
   - Free app plus a one-time "Pro" unlock via Play Billing Library
     9.1.0 (one-time product). No ads: banner/interstitial revenue for a
     niche utility app is small (roughly $20-35/day per 1K DAU, about
@@ -1836,6 +1836,10 @@ originally written, now corrected above for motors/servos):**
   - Personal developer accounts created after Nov 13, 2023 need a
     closed test (12 testers, 14 days) before production access,
     likely per app. emDroid's closed-test experience should ease this.
+  - CI: add a GitHub Actions release workflow (copy from
+    Audi2Audi/emDroid): signed APK + AAB on tag, keystore as base64
+    secrets, auto-incrementing versionCode. Keep the Linode script for
+    day-to-day dev builds. No `.github/workflows` exists yet.
   - Still untested on real hardware: bidirectional drive, pan/tilt,
     on-screen joystick routing, draggable toolbar. Retest before
     release.
