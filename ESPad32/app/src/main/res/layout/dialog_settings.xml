@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#0A0A0A"
+    android:background="#07131C"
     android:fitsSystemWindows="true">
 
     <!-- Header — matches Controller Mapping's style for visual
@@ -14,29 +14,29 @@
          "outside" area entirely, so an explicit Close button is the
          real dismiss affordance now (back gesture still works too). -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:background="#1A1A1A"
+        android:orientation="horizontal" android:background="#0E2230"
         android:padding="12dp" android:gravity="center_vertical">
         <TextView android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:text="⚙  Settings"
             android:textColor="#00E5FF" android:textSize="16sp" android:textStyle="bold"/>
         <Button android:id="@+id/btnSettingsClose"
-            android:layout_width="wrap_content" android:layout_height="32dp"
+            android:layout_width="wrap_content" android:layout_height="44dp"
             android:text="✕ Close" android:textSize="12sp" style="@style/CarButton"/>
     </LinearLayout>
 
     <!-- Top bar: IP + Joystick toggle -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:background="#1A1A1A"
+        android:orientation="horizontal" android:background="#0E2230"
         android:padding="10dp" android:gravity="center_vertical">
 
         <!-- IP address - extends further right -->
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="IP" android:textColor="#666666" android:textSize="11sp"
+            android:text="IP" android:textColor="#6F94A2" android:textSize="11sp"
             android:layout_marginEnd="6dp"/>
         <EditText android:id="@+id/etIpAddress"
-            android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1"
+            android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1"
             android:inputType="text" android:fontFamily="monospace"
-            android:textColor="#FFFFFF" android:textColorHint="#555555"
+            android:textColor="#FFFFFF" android:textColorHint="#6F94A2"
             android:hint="192.168.4.1" android:background="@drawable/edittext_underline"
             android:paddingStart="8dp" android:paddingEnd="8dp"
             android:layout_marginEnd="8dp"/>
@@ -46,7 +46,8 @@
              problem by asking the device directly via UDP broadcast
              instead of relying on the earlier TCP response. -->
         <Button android:id="@+id/btnSearchDevices"
-            android:layout_width="wrap_content" android:layout_height="36dp"
+            android:layout_width="wrap_content" android:layout_height="44dp"
+            android:minWidth="52dp"
             android:text="🔍" android:textSize="14sp"
             android:layout_marginEnd="16dp"
             style="@style/CarButton"/>
@@ -56,62 +57,57 @@
              from here, same reasoning as the main panel cleanup: this
              sketch has no sensors to back those modes. -->
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Joysticks" android:textColor="#888888"
+            android:text="Joysticks" android:textColor="#8FB3C0"
             android:textSize="10sp" android:layout_marginEnd="6dp"/>
         <Switch android:id="@+id/switchJoysticks"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:thumbTint="#00E5FF" android:trackTint="#333333"/>
+            android:thumbTint="#00E5FF" android:trackTint="#1E4A5C"/>
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Buttons" android:textColor="#888888"
+            android:text="Buttons" android:textColor="#8FB3C0"
             android:textSize="10sp" android:layout_marginStart="12dp" android:layout_marginEnd="6dp"/>
         <Switch android:id="@+id/switchVirtualButtons"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:thumbTint="#00E5FF" android:trackTint="#333333"/>
+            android:thumbTint="#00E5FF" android:trackTint="#1E4A5C"/>
 
     </LinearLayout>
 
     <!-- Divider -->
     <View android:layout_width="match_parent" android:layout_height="1dp"
-        android:background="#333333"/>
+        android:background="#1E4A5C"/>
 
     <!-- Body: sidebar tabs + content -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:orientation="horizontal">
 
         <!-- Left sidebar tabs -->
-        <LinearLayout android:layout_width="110dp" android:layout_height="match_parent"
-            android:orientation="vertical" android:background="#111111">
+        <LinearLayout android:layout_width="124dp" android:layout_height="match_parent"
+            android:orientation="vertical" android:background="#0A1B27">
             <TextView android:id="@+id/tabWifi"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="📶  WiFi" android:textSize="12sp"
-                android:padding="14dp" android:textColor="#00E5FF"/>
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#222222"/>
+                android:text="📶  WiFi" android:padding="18dp" android:textSize="13sp" android:textColor="#00E5FF"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#0A1B27"/>
             <TextView android:id="@+id/tabTheme"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="🎨  Theme" android:textSize="12sp"
-                android:padding="14dp" android:textColor="#888888"/>
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#222222"/>
+                android:text="🎨  Theme" android:padding="18dp" android:textSize="13sp" android:textColor="#8FB3C0"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#0A1B27"/>
             <TextView android:id="@+id/tabController"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="🎮  Controller" android:textSize="12sp"
-                android:padding="14dp" android:textColor="#888888"/>
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#222222"/>
+                android:text="🎮  Controller" android:padding="18dp" android:textSize="13sp" android:textColor="#8FB3C0"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#0A1B27"/>
             <TextView android:id="@+id/tabAdvanced"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="📡  OTA" android:textSize="12sp"
-                android:padding="14dp" android:textColor="#888888"/>
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#222222"/>
+                android:text="📡  OTA" android:padding="18dp" android:textSize="13sp" android:textColor="#8FB3C0"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#0A1B27"/>
             <TextView android:id="@+id/tabLog"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="📋  Log" android:textSize="12sp"
-                android:padding="14dp" android:textColor="#888888"/>
+                android:text="📋  Log" android:padding="18dp" android:textSize="13sp" android:textColor="#8FB3C0"/>
         </LinearLayout>
 
         <!-- Right content area -->
         <ScrollView android:layout_width="0dp" android:layout_height="match_parent"
             android:layout_weight="1" android:padding="14dp"
-            android:background="#0A0A0A">
+            android:background="#07131C">
             <LinearLayout android:id="@+id/settingsContent"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical"/>

@@ -147,10 +147,15 @@ class SettingsDialogFragment : DialogFragment() {
     private fun showTab(tab: Int) {
         currentTab = tab
         val cyan = 0xFF00E5FF.toInt()
-        val grey = 0xFF888888.toInt()
+        val grey = 0xFF8FB3C0.toInt()
         listOf(tabWifi, tabTheme, tabController, tabOta, tabLog).forEachIndexed { i, tv ->
             tv?.setTextColor(if (i == tab) cyan else grey)
-            tv?.setBackgroundColor(if (i == tab) 0xFF1A1A1A.toInt() else 0xFF111111.toInt())
+            tv?.background = if (i == tab) {
+                val inset = UiStyle.dp(requireContext(), 6f)
+                android.graphics.drawable.InsetDrawable(
+                    UiStyle.shape(requireContext(), UiStyle.SELECTED, UiStyle.ACCENT, 2f, 20f), inset
+                )
+            } else null
         }
         contentArea?.removeAllViews()
         when (tab) {
@@ -222,12 +227,12 @@ class SettingsDialogFragment : DialogFragment() {
         contentArea?.addView(TextView(requireContext()).apply {
             text = "Device Name"
             textSize = 11f
-            setTextColor(0xFF5F6A73.toInt())
+            setTextColor(0xFF8FB3C0.toInt())
             setPadding(0, 0, 0, 4)
         })
         val etDeviceName = EditText(requireContext()).apply {
             hint = "e.g. Train, RC Car"
-            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF555555.toInt())
+            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF6F94A2.toInt())
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             )
@@ -261,7 +266,7 @@ class SettingsDialogFragment : DialogFragment() {
         val tvStatus = TextView(requireContext()).apply {
             text = "Status: querying…"
             textSize = 12f
-            setTextColor(0xFF888888.toInt())
+            setTextColor(0xFF8FB3C0.toInt())
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 14.dp }
@@ -288,7 +293,7 @@ class SettingsDialogFragment : DialogFragment() {
                         }
                         else -> {
                             tvStatus.text = "No home WiFi configured — AP only"
-                            tvStatus.setTextColor(0xFF888888.toInt())
+                            tvStatus.setTextColor(0xFF8FB3C0.toInt())
                         }
                     }
                 }
@@ -318,7 +323,7 @@ class SettingsDialogFragment : DialogFragment() {
         val etWifiSsid = EditText(requireContext()).apply {
             hint = "Tap to scan  •  Long-press to type"
             inputType = android.text.InputType.TYPE_NULL  // prevents keyboard on tap; long-press re-enables
-            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF555555.toInt())
+            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF6F94A2.toInt())
             setBackgroundResource(R.drawable.edittext_underline); setPadding(12, 12, 12, 12)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
@@ -336,7 +341,7 @@ class SettingsDialogFragment : DialogFragment() {
         // Network scan dropdown — appears below SSID field when tapped
         val scanContainer = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF222222.toInt())
+            roundedBg(0xFF123B4C.toInt(), 16f)
             visibility = android.view.View.GONE
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -346,7 +351,7 @@ class SettingsDialogFragment : DialogFragment() {
         }
         val tvScanHeader = TextView(requireContext()).apply {
             text = "📶  Scanning for networks…"
-            textSize = 11f; setTextColor(0xFF888888.toInt())
+            textSize = 11f; setTextColor(0xFF8FB3C0.toInt())
             setPadding(12, 10, 12, 6)
         }
         scanContainer.addView(tvScanHeader)
@@ -357,14 +362,14 @@ class SettingsDialogFragment : DialogFragment() {
             if (networks.isEmpty()) {
                 scanContainer.addView(TextView(requireContext()).apply {
                     text = "No networks found — check location permission"
-                    textSize = 11f; setTextColor(0xFF666666.toInt()); setPadding(12, 10, 12, 10)
+                    textSize = 11f; setTextColor(0xFF8FB3C0.toInt()); setPadding(12, 10, 12, 10)
                 })
             } else {
 
                 networks.forEach { ssid ->
                     val row = TextView(requireContext()).apply {
                         text = "  $ssid"
-                        textSize = 13f; setTextColor(0xFFCCCCCC.toInt())
+                        textSize = 13f; setTextColor(0xFFB7D4DD.toInt())
                         setPadding(12, 12, 12, 12)
                         setOnClickListener {
                             etWifiSsid.setText(ssid)
@@ -373,7 +378,7 @@ class SettingsDialogFragment : DialogFragment() {
                     }
                     // Divider
                     scanContainer.addView(android.view.View(requireContext()).apply {
-                        setBackgroundColor(0xFF2A2A2A.toInt())
+                        setBackgroundColor(0xFF123B4C.toInt())
                         layoutParams = LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.MATCH_PARENT, 1)
                     })
@@ -400,7 +405,7 @@ class SettingsDialogFragment : DialogFragment() {
             scanContainer.removeAllViews()
             scanContainer.addView(TextView(ctx).apply {
                 text = "📶  Scanning…"; textSize = 11f
-                setTextColor(0xFF888888.toInt()); setPadding(12, 10, 12, 10)
+                setTextColor(0xFF8FB3C0.toInt()); setPadding(12, 10, 12, 10)
             })
             val wifiManager = ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
             @Suppress("DEPRECATION")
@@ -443,14 +448,14 @@ class SettingsDialogFragment : DialogFragment() {
         val etWifiPass = EditText(requireContext()).apply {
             hint = "Password"
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF555555.toInt())
+            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF6F94A2.toInt())
             setBackgroundColor(0x00000000.toInt()); setPadding(12, 12, 12, 12)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val btnToggle = ImageButton(requireContext()).apply {
             setImageResource(android.R.drawable.ic_menu_view)
             setBackgroundColor(0x00000000.toInt())
-            setColorFilter(0xFF888888.toInt())
+            setColorFilter(0xFF8FB3C0.toInt())
             layoutParams = LinearLayout.LayoutParams(48.dp, 48.dp).apply {
                 gravity = android.view.Gravity.CENTER_VERTICAL
             }
@@ -478,7 +483,7 @@ class SettingsDialogFragment : DialogFragment() {
                 android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
             else
                 android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            btnToggle.setColorFilter(if (passwordVisible) 0xFF00E5FF.toInt() else 0xFF888888.toInt())
+            btnToggle.setColorFilter(if (passwordVisible) 0xFF00E5FF.toInt() else 0xFF8FB3C0.toInt())
             etWifiPass.setSelection(etWifiPass.text?.length ?: 0)
         }
 
@@ -486,7 +491,7 @@ class SettingsDialogFragment : DialogFragment() {
             MainTcpHolder.enqueue?.invoke("CMD_WIFI_FORGET#\n")
             etWifiSsid.setText(""); etWifiPass.setText("")
             tvStatus.text = "WiFi credentials cleared"
-            tvStatus.setTextColor(0xFF888888.toInt())
+            tvStatus.setTextColor(0xFF8FB3C0.toInt())
         }
 
         btnConnect.setOnClickListener {
@@ -554,7 +559,7 @@ class SettingsDialogFragment : DialogFragment() {
         themes.forEach { (id, label) ->
             RadioButton(requireContext()).apply {
                 this.id = id; text = label
-                setTextColor(0xFFCCCCCC.toInt()); textSize = 13f
+                setTextColor(0xFFB7D4DD.toInt()); textSize = 13f
                 buttonTintList = android.content.res.ColorStateList.valueOf(0xFF00E5FF.toInt())
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -667,7 +672,7 @@ class SettingsDialogFragment : DialogFragment() {
         // ESP32 status
         val tvOtaStatus = TextView(requireContext()).apply {
             text = "Checking ESP32…"; textSize = 13f
-            setTextColor(0xFF888888.toInt())
+            setTextColor(0xFF8FB3C0.toInt())
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 16.dp }
         }
@@ -877,19 +882,19 @@ class SettingsDialogFragment : DialogFragment() {
     // ── Shared helpers ────────────────────────────────────────────────
     private fun addSectionHeader(text: String) {
         contentArea?.addView(TextView(requireContext()).apply {
-            this.text = text; textSize = 10f; setTextColor(0xFF666666.toInt())
+            this.text = text; textSize = 10f; setTextColor(0xFF8FB3C0.toInt())
             letterSpacing = 0.1f; setPadding(0, 0, 0, 8)
         })
     }
     private fun addHint(text: String) {
         contentArea?.addView(TextView(requireContext()).apply {
-            this.text = text; textSize = 11f; setTextColor(0xFF777777.toInt())
+            this.text = text; textSize = 11f; setTextColor(0xFF8FB3C0.toInt())
             setPadding(0, 0, 0, 14)
         })
     }
     private fun addDivider() {
         contentArea?.addView(android.view.View(requireContext()).apply {
-            setBackgroundColor(0xFF333333.toInt())
+            setBackgroundColor(0xFF1E4A5C.toInt())
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply {
                 topMargin = 4; bottomMargin = 16
             }
@@ -900,8 +905,8 @@ class SettingsDialogFragment : DialogFragment() {
             this.hint = hint; inputType = if (password)
                 android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
             else android.text.InputType.TYPE_CLASS_TEXT
-            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF555555.toInt())
-            setBackgroundColor(0xFF2A2A2A.toInt()); setPadding(12, 12, 12, 12)
+            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF6F94A2.toInt())
+            roundedBg(0xFF123B4C.toInt(), 16f); setPadding(12, 12, 12, 12)
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 10.dp }
         }
@@ -911,21 +916,21 @@ class SettingsDialogFragment : DialogFragment() {
     private fun addPasswordField(): Pair<EditText, ImageButton> {
         val row = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
-            setBackgroundColor(0xFF2A2A2A.toInt())
+            roundedBg(0xFF123B4C.toInt(), 16f)
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 10.dp }
         }
         val et = EditText(requireContext()).apply {
             hint = "WiFi password"
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF555555.toInt())
+            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF6F94A2.toInt())
             setBackgroundColor(0x00000000.toInt()); setPadding(12, 12, 12, 12)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val btn = ImageButton(requireContext()).apply {
             setImageResource(android.R.drawable.ic_menu_view)
             setBackgroundColor(0x00000000.toInt())
-            setColorFilter(0xFF888888.toInt())
+            setColorFilter(0xFF8FB3C0.toInt())
             layoutParams = LinearLayout.LayoutParams(48.dp, 48.dp).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
         }
         row.addView(et); row.addView(btn)
@@ -939,7 +944,7 @@ class SettingsDialogFragment : DialogFragment() {
                 LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 4.dp }
         }
         val tvLabel = TextView(requireContext()).apply {
-            text = label; textSize = 12f; setTextColor(0xFFCCCCCC.toInt())
+            text = label; textSize = 12f; setTextColor(0xFFB7D4DD.toInt())
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val tvVal = TextView(requireContext()).apply {
@@ -981,7 +986,7 @@ class SettingsDialogFragment : DialogFragment() {
                 LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 6.dp }
         }
         row.addView(TextView(requireContext()).apply {
-            text = label; textSize = 12f; setTextColor(0xFFCCCCCC.toInt())
+            text = label; textSize = 12f; setTextColor(0xFFB7D4DD.toInt())
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         val tvVal = TextView(requireContext()).apply {
