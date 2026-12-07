@@ -452,7 +452,7 @@ class PinMapperActivity : AppCompatActivity() {
     private fun renderBoard() {
         boardContainer.removeAllViews()
         val board = Boards.byKey(currentBoardKey)
-        boardSectionLabel.text = "PINOUT — ${board.displayName.uppercase()} · TOP VIEW"
+        boardSectionLabel.text = "TAP ANY PIN TO CHOOSE ITS FUNCTION — ${board.displayName.uppercase()}"
         UiStyle.card(boardContainer, 24f)
 
         val view = PinoutView(this).apply {
@@ -461,7 +461,12 @@ class PinMapperActivity : AppCompatActivity() {
                 .filter { it.value != null }
                 .associate { it.value!! to (effectiveRoles().find { r -> r.key == it.key }?.label ?: it.key) }
             selecting = pendingRoleKey != null
-            onPinTap = { pin -> if (pendingRoleKey != null && pin.status != PinStatus.INPUT_ONLY && pin.gpio != null) onPinTapped(pin) }
+            onPinTap = { pin ->
+                if (pin.gpio != null) {
+                    if (pendingRoleKey != null && pin.status != PinStatus.INPUT_ONLY) onPinTapped(pin)
+                    else if (pendingRoleKey == null) showPinMenu(pin)
+                }
+            }
         }
         boardContainer.addView(
             view,
@@ -714,6 +719,89 @@ class PinMapperActivity : AppCompatActivity() {
             true
         }
         return row
+    }
+
+    /** Pin-first menu: tap a pin on the diagram, choose which function lives there. */
+    private fun showPinMenu(pin: BoardPin) {
+        val gpio = pin.gpio ?: return
+        val d = resources.displayMetrics.density
+        val board = Boards.byKey(currentBoardKey)
+        val dialog = AlertDialog.Builder(this).create()
+        val here = assignments.entries.find { it.value == gpio }?.key
+        val roles = effectiveRoles().filter { PinValidation.canAssign(pin, it.type, board.adc1Pins).ok }
+
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((16 * d).toInt(), (20 * d).toInt(), (16 * d).toInt(), (12 * d).toInt())
+            UiStyle.card(this, 28f)
+        }
+        col.addView(TextView(this).apply {
+            text = "GPIO $gpio${if (PinValidation.isRisky(pin)) " ⚠" else ""}"
+            textSize = 20f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setTextColor(UiStyle.TEXT)
+        })
+        col.addView(TextView(this).apply {
+            text = if (roles.isEmpty()) "${pin.status?.displayLabel ?: "This pin"} — no function in this profile can use it."
+                   else "Choose what this pin does" + (pin.status?.takeIf { PinValidation.isRisky(pin) }?.let { " · ${it.displayLabel}" } ?: "")
+            textSize = 13.5f
+            setTextColor(if (PinValidation.isRisky(pin)) UiStyle.WARN else UiStyle.MUTED)
+            setPadding(0, (4 * d).toInt(), 0, (12 * d).toInt())
+        })
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun item(title: String, sub: String, kind: Int, onClick: () -> Unit) {
+            val v = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = (56 * d).toInt()
+                setPadding((20 * d).toInt(), 0, (20 * d).toInt(), 0)
+                when (kind) {
+                    1 -> UiStyle.pill(this, selected = true)
+                    2 -> background = UiStyle.shape(this@PinMapperActivity, Color.TRANSPARENT, Color.parseColor("#5F7F8C"), 1f, 22f, dashed = true)
+                    else -> background = UiStyle.shape(this@PinMapperActivity, UiStyle.SURFACE_HI, UiStyle.BORDER_HI, 1f, 22f)
+                }
+                setOnClickListener { dialog.dismiss(); onClick() }
+            }
+            v.addView(TextView(this).apply {
+                text = title; textSize = 16f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setTextColor(if (kind == 1) UiStyle.ACCENT else if (kind == 2) UiStyle.MUTED else UiStyle.TEXT)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            v.addView(TextView(this).apply { text = sub; textSize = 12.5f; setTextColor(UiStyle.MUTED) })
+            list.addView(v, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (8 * d).toInt() })
+        }
+        roles.forEach { r ->
+            val elsewhere = assignments[r.key]
+            val sub = when {
+                r.key == here -> "Selected ✓"
+                elsewhere != null -> "on GPIO $elsewhere · moves here"
+                else -> "not placed"
+            }
+            item(r.label, sub, if (r.key == here) 1 else 0) { if (r.key != here) assignGpioToRole(r.key, gpio) }
+        }
+        if (here != null) item("Clear this pin", "", 2) { assignGpioToRole(here, null) }
+
+        col.addView(
+            android.widget.ScrollView(this).apply { addView(list) },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        )
+        col.addView(TextView(this).apply {
+            text = "Cancel"; textSize = 16f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(UiStyle.ON_ACCENT)
+            minHeight = (52 * d).toInt()
+            UiStyle.pill(this, filled = true)
+            setOnClickListener { dialog.dismiss() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (6 * d).toInt() })
+
+        dialog.setView(col)
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), android.view.WindowManager.LayoutParams.WRAP_CONTENT)
     }
 
     /** Big-tap-target GPIO chooser; replaces the old tiny spinner dropdown. */

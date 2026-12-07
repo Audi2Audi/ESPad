@@ -29,9 +29,9 @@ class PinoutView(context: Context) : View(context) {
     var onPinTap: ((BoardPin) -> Unit)? = null
 
     private val d = resources.displayMetrics.density
-    private val rowH = 34f * d
-    private val topPad = 64f * d
-    private val dotR = 9f * d
+    private val rowH = 44f * d
+    private val topPad = 70f * d
+    private val dotR = 15f * d
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val hits = mutableListOf<Pair<RectF, BoardPin>>()
 
@@ -64,11 +64,11 @@ class PinoutView(context: Context) : View(context) {
         hits.clear()
         val w = width.toFloat()
         val rows = maxOf(b.leftHeader.size, b.rightHeader.size)
-        val bodyW = 64f * d
+        val bodyW = 52f * d
         val bodyL = (w - bodyW) / 2f
         val bodyR = bodyL + bodyW
-        val leftDotX = bodyL - 14f * d
-        val rightDotX = bodyR + 14f * d
+        val leftDotX = bodyL - 12f * d
+        val rightDotX = bodyR + 12f * d
 
         // Board body
         paint.style = Paint.Style.FILL
@@ -130,22 +130,53 @@ class PinoutView(context: Context) : View(context) {
             paint.color = if (selecting && pin.gpio != null && pin.status != PinStatus.INPUT_ONLY && role == null) UiStyle.ACCENT else stroke
             canvas.drawCircle(dotX, cy, dotR, paint)
 
+            // Pin number inside the dot
             paint.style = Paint.Style.FILL
-            paint.textAlign = if (left) Paint.Align.RIGHT else Paint.Align.LEFT
-            val tx = if (left) dotX - dotR - 8f * d else dotX + dotR + 8f * d
+            paint.textAlign = Paint.Align.CENTER
+            paint.typeface = Typeface.DEFAULT_BOLD
+            paint.textSize = (if (pin.silkLabel.length > 2) 9f else 11f) * d
             paint.color = text
-            if (role != null) {
-                paint.typeface = Typeface.DEFAULT_BOLD
-                paint.textSize = 13f * d
-                canvas.drawText(pin.silkLabel, tx, cy - 1f * d, paint)
-                paint.typeface = Typeface.DEFAULT
-                paint.textSize = 10.5f * d
-                paint.color = UiStyle.TEXT
-                canvas.drawText(ellipsize(role, tx, left), tx, cy + 12f * d, paint)
-            } else {
-                paint.typeface = Typeface.DEFAULT_BOLD
-                paint.textSize = 13f * d
-                canvas.drawText(pin.silkLabel, tx, cy + 4.5f * d, paint)
+            canvas.drawText(pin.silkLabel, dotX, cy + 4f * d, paint)
+
+            // Menu pill: assigned = solid cyan with function name; free GPIO = dashed chevron
+            val canAssign = pin.gpio != null && pin.status != PinStatus.INPUT_ONLY
+            if (role != null || canAssign) {
+                val edge = if (left) dotX - dotR - 6f * d else dotX + dotR + 6f * d
+                val maxW = if (left) edge - 4f * d else width - 4f * d - edge
+                val pillH = 30f * d
+                val label = if (role != null) fit(role, maxW - 30f * d) else ""
+                val pw = if (role != null) minOf(maxW, paint.measureText(label) + 36f * d) else 34f * d
+                val l = if (left) edge - pw else edge
+                val rect = RectF(l, cy - pillH / 2, l + pw, cy + pillH / 2)
+                val dashed = role == null
+                paint.style = Paint.Style.FILL
+                paint.color = if (role != null) android.graphics.Color.parseColor("#003850") else android.graphics.Color.TRANSPARENT
+                canvas.drawRoundRect(rect, pillH / 2, pillH / 2, paint)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = (if (role != null) 2f else 1.5f) * d
+                paint.color = if (role != null) UiStyle.ACCENT else if (selecting) UiStyle.ACCENT else stroke
+                paint.pathEffect = if (dashed) android.graphics.DashPathEffect(floatArrayOf(4f * d, 3f * d), 0f) else null
+                canvas.drawRoundRect(rect, pillH / 2, pillH / 2, paint)
+                paint.pathEffect = null
+                if (role != null) {
+                    paint.style = Paint.Style.FILL
+                    paint.textAlign = Paint.Align.LEFT
+                    paint.typeface = Typeface.DEFAULT_BOLD
+                    paint.textSize = 11.5f * d
+                    paint.color = UiStyle.TEXT
+                    canvas.drawText(label, l + 12f * d, cy + 4f * d, paint)
+                }
+                // chevron
+                val cx = if (role != null) l + pw - 14f * d else l + pw / 2
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2f * d
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.color = if (role != null) UiStyle.ACCENT else stroke
+                val path = android.graphics.Path().apply {
+                    moveTo(cx - 4f * d, cy - 1.5f * d); lineTo(cx, cy + 2.5f * d); lineTo(cx + 4f * d, cy - 1.5f * d)
+                }
+                canvas.drawPath(path, paint)
+                paint.strokeCap = Paint.Cap.BUTT
             }
 
             // Touch target spans the whole row on this side.
@@ -155,8 +186,9 @@ class PinoutView(context: Context) : View(context) {
         }
     }
 
-    private fun ellipsize(s: String, tx: Float, left: Boolean): String {
-        val avail = if (left) tx else width - tx
+    private fun fit(s: String, avail: Float): String {
+        paint.typeface = Typeface.DEFAULT_BOLD
+        paint.textSize = 11.5f * d
         if (paint.measureText(s) <= avail) return s
         var t = s
         while (t.length > 1 && paint.measureText("$t…") > avail) t = t.dropLast(1)
