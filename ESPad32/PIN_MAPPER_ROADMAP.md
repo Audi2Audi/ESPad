@@ -1831,8 +1831,10 @@ originally written, now corrected above for motors/servos):**
   - Purchase flow: verify, grant entitlement, then acknowledge within 3
     days. Restore by re-querying purchases on billing connect and on
     app foreground.
-  - Settle the package name BEFORE the first upload (permanent after
-    publish): ESePAD rename vs keeping `com.espad32.controller`.
+  - Package name DECIDED: applicationId `com.esepad.app` (Dec 7 2026).
+    The Kotlin namespace stays `com.espad32.controller`. Locked once
+    uploaded to Play. Old `com.espad32.controller.espad` installs must
+    be uninstalled (different app id, settings do not carry over).
   - Personal developer accounts created after Nov 13, 2023 need a
     closed test (12 testers, 14 days) before production access,
     likely per app. emDroid's closed-test experience should ease this.
