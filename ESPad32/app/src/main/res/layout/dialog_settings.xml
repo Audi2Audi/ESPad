@@ -87,10 +87,6 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:text="WiFi" android:gravity="center" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="20dp" android:paddingBottom="20dp" android:textSize="17sp" android:textColor="#00E5FF"/>
             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#0A1B27"/>
-            <TextView android:id="@+id/tabTheme"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="Theme" android:gravity="center" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="20dp" android:paddingBottom="20dp" android:textSize="17sp" android:textColor="#8FB3C0"/>
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#0A1B27"/>
             <TextView android:id="@+id/tabController"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:text="Controller" android:gravity="center" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="20dp" android:paddingBottom="20dp" android:textSize="17sp" android:textColor="#8FB3C0"/>

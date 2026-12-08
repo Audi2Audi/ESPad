@@ -63,12 +63,10 @@ class SettingsDialogFragment : DialogFragment() {
     private var sbG8Motor: SeekBar? = null
     private var sbOsServo: SeekBar? = null
     private var sbOsMotor: SeekBar? = null
-    private var rgTheme: RadioGroup? = null
     private var contentArea: LinearLayout? = null
 
     // Sidebar tab views
     private var tabWifi: TextView? = null
-    private var tabTheme: TextView? = null
     private var tabController: TextView? = null
     private var tabOta: TextView? = null
     private var tabLog: TextView? = null
@@ -93,7 +91,6 @@ class SettingsDialogFragment : DialogFragment() {
         switchVirtualButtons = view.findViewById(R.id.switchVirtualButtons)
         contentArea     = view.findViewById(R.id.settingsContent)
         tabWifi         = view.findViewById(R.id.tabWifi)
-        tabTheme        = view.findViewById(R.id.tabTheme)
         tabController   = view.findViewById(R.id.tabController)
         tabOta          = view.findViewById(R.id.tabAdvanced)
         tabLog          = view.findViewById(R.id.tabLog)
@@ -103,10 +100,9 @@ class SettingsDialogFragment : DialogFragment() {
         switchVirtualButtons?.isChecked = args.getBoolean("virtualButtons")
 
         tabWifi?.setOnClickListener       { showTab(0) }
-        tabTheme?.setOnClickListener      { showTab(1) }
-        tabController?.setOnClickListener { showTab(2) }
-        tabOta?.setOnClickListener        { showTab(3) }
-        tabLog?.setOnClickListener        { showTab(4) }
+        tabController?.setOnClickListener { showTab(1) }
+        tabOta?.setOnClickListener        { showTab(2) }
+        tabLog?.setOnClickListener        { showTab(3) }
 
         view.findViewById<Button>(R.id.btnSettingsClose)?.setOnClickListener { dismiss() }
 
@@ -119,19 +115,13 @@ class SettingsDialogFragment : DialogFragment() {
 
     // Was previously only triggered by an explicit "Save" button; now
     // called automatically whenever a setting actually changes (see the
-    // listeners wired in buildThemeTab/buildControllerTab), so there's
+    // listeners wired in buildControllerTab), so there's
     // no "unsaved changes" state left for a Save/Cancel button pair to
     // manage — closing the dialog any way (back gesture, tap outside)
     // was already safe before this change too, since onDismiss() below
     // called an identical inline copy of this same logic as a fallback.
     // Consolidated into one shared method instead of two copies.
     private fun persistSettings() {
-        val theme = when (rgTheme?.checkedRadioButtonId) {
-            R.id.rbMinimal -> PanelTheme.MINIMAL_FLAT
-            R.id.rbHud     -> PanelTheme.TACTICAL_HUD
-            else           -> PanelTheme.DARK_GLASS
-        }
-        ThemeManager.save(requireContext(), theme)
         onSave?.invoke(
             etIp?.text.toString().trim(),
             switchJoysticks?.isChecked ?: false,
@@ -148,7 +138,7 @@ class SettingsDialogFragment : DialogFragment() {
         currentTab = tab
         val cyan = 0xFF00E5FF.toInt()
         val grey = 0xFF8FB3C0.toInt()
-        listOf(tabWifi, tabTheme, tabController, tabOta, tabLog).forEachIndexed { i, tv ->
+        listOf(tabWifi, tabController, tabOta, tabLog).forEachIndexed { i, tv ->
             tv?.setTextColor(if (i == tab) cyan else grey)
             tv?.background = if (i == tab) {
                 val inset = UiStyle.dp(requireContext(), 6f)
@@ -160,10 +150,9 @@ class SettingsDialogFragment : DialogFragment() {
         contentArea?.removeAllViews()
         when (tab) {
             0 -> buildWifiTab()
-            1 -> buildThemeTab()
-            2 -> buildControllerTab()
-            3 -> buildAdvancedTab()
-            4 -> buildLogTab()
+            1 -> buildControllerTab()
+            2 -> buildAdvancedTab()
+            3 -> buildLogTab()
         }
     }
 
@@ -540,42 +529,10 @@ class SettingsDialogFragment : DialogFragment() {
 
     }
 
-    // ── Theme Tab ─────────────────────────────────────────────────────
-    private fun buildThemeTab() {
-        addSectionHeader("PANEL THEME")
-
-        val rg = RadioGroup(requireContext()).apply {
-            orientation = RadioGroup.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        }
-        rgTheme = rg
-
-        val themes = listOf(
-            Pair(R.id.rbGlass,   "Dark Glass"),
-            Pair(R.id.rbMinimal, "Minimal Flat"),
-            Pair(R.id.rbHud,     "Tactical HUD")
-        )
-        themes.forEach { (id, label) ->
-            RadioButton(requireContext()).apply {
-                this.id = id; text = label
-                setTextColor(0xFFB7D4DD.toInt()); textSize = 13f
-                buttonTintList = android.content.res.ColorStateList.valueOf(0xFF00E5FF.toInt())
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                    bottomMargin = 12.dp
-                }
-                rg.addView(this)
-            }
-        }
-        when (ThemeManager.current) {
-            PanelTheme.DARK_GLASS   -> rg.check(R.id.rbGlass)
-            PanelTheme.MINIMAL_FLAT -> rg.check(R.id.rbMinimal)
-            PanelTheme.TACTICAL_HUD -> rg.check(R.id.rbHud)
-        }
-        contentArea?.addView(rg)
-
-        addDivider()
+    // ── On-screen layout section (shown at the bottom of the Controller tab).
+    // The old Theme tab (Dark Glass / Minimal Flat / Tactical HUD) was removed
+    // so the whole app has one consistent look; this section used to live there.
+    private fun buildLayoutSection() {
         addSectionHeader("ON-SCREEN LAYOUT")
         addHint(
             "Hold and drag a joystick or the gamepad buttons for a couple " +
@@ -659,6 +616,9 @@ class SettingsDialogFragment : DialogFragment() {
             ctx.startActivity(android.content.Intent(ctx, ControllerMappingActivity::class.java))
         }
         contentArea?.addView(btnFullMapping)
+
+        addDivider()
+        buildLayoutSection()
     }
 
     // ── Advanced Tab ──────────────────────────────────────────────────

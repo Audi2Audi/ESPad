@@ -167,7 +167,6 @@ class MainActivity : AppCompatActivity(), SurfaceHolder.Callback {
         customRoleStorageForSensor = com.espad32.controller.pinmapper.CustomRoleStorage(this)
 
         mediaSaver = MediaSaver(this)
-        ThemeManager.load(this)
         ThemeManager.apply(controlPanelView)
         ControllerMapping.init(this)
         MainTcpHolder.enqueue = { cmd -> enqueue(cmd) }
