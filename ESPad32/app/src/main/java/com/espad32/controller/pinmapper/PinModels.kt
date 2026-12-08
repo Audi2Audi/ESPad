@@ -78,11 +78,34 @@ data class BoardDef(
     val adc1Pins: Set<Int> = setOf(32, 33, 34, 35, 36, 39),
     // Board manufacturer, used by the two-step board picker (maker menu,
     // then board menu). User-defined boards default to "Custom".
-    val maker: String = "Custom"
+    val maker: String = "Custom",
+    // Optional manufacturer pinout drawing (SVG in assets) with the pad
+    // geometry needed to lay tap targets over it. Boards without one use
+    // the drawn PinoutView.
+    val diagram: BoardDiagram? = null
 ) {
     fun allPins(): List<BoardPin> = leftHeader + rightHeader
     fun findByGpio(gpio: Int): BoardPin? = allPins().find { it.gpio == gpio }
 }
+
+/**
+ * Geometry of a manufacturer SVG pinout, in the SVG's own coordinates
+ * (its viewBox). Assumes the two pad columns have evenly spaced rows, with
+ * leftHeader / rightHeader listed top to bottom, one entry per row.
+ * [labelSpan] is how far the printed labels reach outward from each pad
+ * column; taps beyond it (e.g. on a legend) are ignored.
+ */
+data class BoardDiagram(
+    val asset: String,
+    val width: Float,
+    val height: Float,
+    val leftX: Float,
+    val rightX: Float,
+    val firstY: Float,
+    val pitch: Float,
+    val labelSpan: Float,
+    val credit: String
+)
 
 /** A device profile: train, RC car, etc. Mirrors the firmware profile concept. */
 data class DeviceProfile(
@@ -484,7 +507,15 @@ object Boards {
     )
     val PICO_2_W = BoardDef(
         key = "pico_2_w", displayName = "Pico 2 W (RP2350)", maker = "Raspberry Pi",
-        leftHeader = PICO_LEFT, rightHeader = PICO_RIGHT, adc1Pins = setOf(26, 27, 28)
+        leftHeader = PICO_LEFT, rightHeader = PICO_RIGHT, adc1Pins = setOf(26, 27, 28),
+        diagram = BoardDiagram(
+            asset = "pinouts/pico2w-pinout.svg",
+            width = 841.89f, height = 595.28f,
+            leftX = 273.0f, rightX = 401.93f,
+            firstY = 145.17f, pitch = 18.4224f,
+            labelSpan = 280f,
+            credit = "Pinout diagram: Raspberry Pi Ltd (CC BY-SA 4.0)"
+        )
     )
 
     // WeMos / LOLIN D1 Mini (ESP8266). Pin reference only — the bundled

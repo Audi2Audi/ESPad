@@ -623,23 +623,47 @@ class PinMapperActivity : AppCompatActivity() {
         boardSectionLabel.text = "TAP ANY PIN TO CHOOSE ITS FUNCTION — ${board.displayName.uppercase()}"
         UiStyle.card(boardContainer, 24f)
 
-        val view = PinoutView(this).apply {
-            this.board = board
-            assigned = assignments.entries
-                .filter { it.value != null }
-                .associate { it.value!! to (effectiveRoles().find { r -> r.key == it.key }?.label ?: it.key) }
-            selecting = pendingRoleKey != null
-            onPinTap = { pin ->
-                if (pin.gpio != null) {
-                    if (pendingRoleKey != null && pin.status != PinStatus.INPUT_ONLY) onPinTapped(pin)
-                    else if (pendingRoleKey == null) showPinMenu(pin)
-                }
+        val assignedMap = assignments.entries
+            .filter { it.value != null }
+            .associate { it.value!! to (effectiveRoles().find { r -> r.key == it.key }?.label ?: it.key) }
+        val tapHandler: (BoardPin) -> Unit = { pin ->
+            if (pin.gpio != null) {
+                if (pendingRoleKey != null && pin.status != PinStatus.INPUT_ONLY) onPinTapped(pin)
+                else if (pendingRoleKey == null) showPinMenu(pin)
             }
         }
-        boardContainer.addView(
-            view,
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        val fullWidth = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         )
+
+        // Boards with a manufacturer SVG pinout use it; if it fails to load,
+        // fall back to the drawn diagram below.
+        if (board.diagram != null) {
+            val svgView = SvgPinoutView(this).apply {
+                this.board = board
+                assigned = assignedMap
+                selecting = pendingRoleKey != null
+                onPinTap = tapHandler
+            }
+            if (svgView.load()) {
+                boardContainer.addView(svgView, fullWidth)
+                boardContainer.addView(TextView(this).apply {
+                    text = board.diagram.credit
+                    textSize = 11f
+                    setTextColor(Color.parseColor("#8FB3C0"))
+                    setPadding(0, (8 * resources.displayMetrics.density).toInt(), 0, 0)
+                })
+                return
+            }
+        }
+
+        val view = PinoutView(this).apply {
+            this.board = board
+            assigned = assignedMap
+            selecting = pendingRoleKey != null
+            onPinTap = tapHandler
+        }
+        boardContainer.addView(view, fullWidth)
         boardContainer.addView(buildLegend())
     }
 

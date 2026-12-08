@@ -2818,6 +2818,22 @@ only a phone/tablet, with no PC and no code edits.
    for now, wired serial depends on Android 17 and device support.
 6. OTA password, tied to the Security item below.
 
+## Manufacturer SVG pinouts (pilot: Pico 2 W)
+
+Boards can carry an optional `BoardDiagram` (SVG in `assets/pinouts/`
+plus pad geometry). `SvgPinoutView` draws the vendor SVG on a light card
+and lays tap targets, rings and function pills over it; boards without
+one, or whose SVG fails to load, use the drawn `PinoutView`. Pad
+geometry is read from the SVG's pad circles (Raspberry Pi's file has no
+text elements, labels are outlined paths, so positions come from the
+40 `<circle>` pads, evenly spaced). Rendered with AndroidSVG 1.4.
+Unverified on device. To add a board: get its SVG, find the pad
+columns/rows, fill in a `BoardDiagram`. Needs a uniform two-column pad
+grid. Licence: believed CC BY-SA 4.0 for Raspberry Pi's diagrams (credit
+line is shown under the diagram); check each vendor's terms first.
+No zoom yet. Rows are ~18 SVG units apart, so tap targets are small on a
+phone-sized diagram.
+
 ## Open questions (not yet decided)
 
 - Does "any ESP32 powered device" imply supporting arbitrary
