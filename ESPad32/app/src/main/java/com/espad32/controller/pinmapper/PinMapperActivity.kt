@@ -929,19 +929,36 @@ class PinMapperActivity : AppCompatActivity() {
             setPadding((16 * d).toInt(), (20 * d).toInt(), (16 * d).toInt(), (12 * d).toInt())
             UiStyle.card(this, 28f)
         }
-        col.addView(TextView(this).apply {
+        val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        titleCol.addView(TextView(this).apply {
             text = "GPIO $gpio${if (PinValidation.isRisky(pin)) " ⚠" else ""}"
             textSize = 20f
             typeface = android.graphics.Typeface.DEFAULT_BOLD
             setTextColor(UiStyle.TEXT)
         })
-        col.addView(TextView(this).apply {
+        titleCol.addView(TextView(this).apply {
             text = if (roles.isEmpty()) "${pin.status?.displayLabel ?: "This pin"} — no function in this profile can use it."
                    else "Choose what this pin does" + (pin.status?.takeIf { PinValidation.isRisky(pin) }?.let { " · ${it.displayLabel}" } ?: "")
             textSize = 13.5f
             setTextColor(if (PinValidation.isRisky(pin)) UiStyle.WARN else UiStyle.MUTED)
             setPadding(0, (4 * d).toInt(), 0, (12 * d).toInt())
         })
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+        }
+        header.addView(titleCol, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        val closeBtn = TextView(this).apply {
+            text = "✕"; textSize = 18f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(UiStyle.TEXT)
+            background = UiStyle.shape(this@PinMapperActivity, UiStyle.SURFACE_HI, UiStyle.BORDER_HI, 1f, 22f)
+            contentDescription = "Close"
+            setOnClickListener { dialog.dismiss() }
+        }
+        header.addView(closeBtn, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { leftMargin = (8 * d).toInt() })
+        col.addView(header, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fun item(title: String, sub: String, kind: Int, onClick: () -> Unit) {
             val v = LinearLayout(this).apply {
@@ -982,16 +999,6 @@ class PinMapperActivity : AppCompatActivity() {
             android.widget.ScrollView(this).apply { addView(list) },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         )
-        col.addView(TextView(this).apply {
-            text = "Cancel"; textSize = 16f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-            setTextColor(UiStyle.ON_ACCENT)
-            minHeight = (52 * d).toInt()
-            UiStyle.pill(this, filled = true)
-            setOnClickListener { dialog.dismiss() }
-        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (6 * d).toInt() })
-
         dialog.setView(col)
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
         dialog.show()
