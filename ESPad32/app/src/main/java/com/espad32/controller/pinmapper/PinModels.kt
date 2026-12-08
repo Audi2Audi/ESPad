@@ -275,6 +275,39 @@ object Boards {
         )
     )
 
+    // Freenove ESP32-WROVER board (from the Freenove 4WD Car Kit): the board
+    // that ships with the kit, USB-C uploader, camera ribbon connector, 20 pins
+    // per side. Header order read from the board's own labels (USB end at the
+    // bottom). WROVER's PSRAM uses GPIO16/17, so those are not broken out.
+    // GPIOs the OV2640 camera uses are marked RESERVED, as on the ESP32-CAM;
+    // that leaves 0, 2, 12, 13, 14, 15, 32, 33 (the pins the car itself uses
+    // for I2C, ultrasonic, buzzer, IR and battery). The bundled firmware has
+    // no camera support for this pin map. VERIFY the three 3V3 pads on the left
+    // (one label spans three pads on the photo).
+    val FREENOVE_ESP32_WROVER = BoardDef(
+        key = "freenove_esp32_wrover",
+        displayName = "Freenove ESP32-WROVER",
+        maker = "Freenove",
+        leftHeader = listOf(
+            x("3V3"), x("EN"), g("VP", 36, PinStatus.RESERVED), g("VN", 39, PinStatus.RESERVED),
+            g("34", 34, PinStatus.RESERVED), g("35", 35, PinStatus.RESERVED),
+            g("32", 32), g("33", 33),
+            g("25", 25, PinStatus.RESERVED), g("26", 26, PinStatus.RESERVED), g("27", 27, PinStatus.RESERVED),
+            g("14", 14), g("12", 12, PinStatus.STRAPPING), x("GND"), g("13", 13),
+            x("3V3"), x("3V3"), x("3V3"), x("5V"), x("5V")
+        ),
+        rightHeader = listOf(
+            x("GND"), g("23", 23, PinStatus.RESERVED), g("22", 22, PinStatus.RESERVED),
+            g("TX", 1, PinStatus.UART), g("RX", 3, PinStatus.UART),
+            g("21", 21, PinStatus.RESERVED), x("GND"),
+            g("19", 19, PinStatus.RESERVED), g("18", 18, PinStatus.RESERVED), g("5", 5, PinStatus.RESERVED),
+            x("GND"), x("GND"),
+            g("4", 4, PinStatus.RESERVED), g("0", 0, PinStatus.STRAPPING), g("2", 2, PinStatus.STRAPPING),
+            g("15", 15, PinStatus.STRAPPING),
+            x("GND"), x("GND"), x("GND"), x("GND")
+        )
+    )
+
     // ESP32-S3-DevKitC-1 — newer chip, more GPIOs, native USB. S3 dev
     // boards vary more between variants (plain WROOM-1 vs octal-PSRAM
     // versions use different flash/PSRAM pin counts) than the original
@@ -597,14 +630,14 @@ object Boards {
     )
 
     val ALL = listOf(
-        D1_MINI32, ESP32_DEVKIT_V1, ESP32_CAM_AI_THINKER, ESP32_S3_DEVKIT, ESP32_C3_DEVKIT,
+        D1_MINI32, ESP32_DEVKIT_V1, FREENOVE_ESP32_WROVER, ESP32_CAM_AI_THINKER, ESP32_S3_DEVKIT, ESP32_C3_DEVKIT,
         ESP32_C6_DEVKIT, ESP32_S2_DEVKIT,
         ARDUINO_NANO_ESP32, XIAO_ESP32_C3, XIAO_ESP32_S3, ADAFRUIT_FEATHER_ESP32_S3,
         PICO_W, PICO_2_W, D1_MINI_ESP8266, NODEMCU_ESP8266
     )
 
     /** Board makers in menu order; "Custom" last, only when custom boards exist. */
-    val MAKER_ORDER = listOf("Espressif", "Arduino", "Seeed Studio", "Adafruit", "Raspberry Pi", "WeMos / LOLIN", "DOIT", "AI-Thinker", "NodeMCU")
+    val MAKER_ORDER = listOf("Espressif", "Arduino", "Seeed Studio", "Adafruit", "Raspberry Pi", "WeMos / LOLIN", "DOIT", "Freenove", "AI-Thinker", "NodeMCU")
 
     // Populated by BoardResolver.allBoards(context) as a side effect —
     // lets byKey() (which has no Context available, since Boards is a

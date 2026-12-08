@@ -2879,3 +2879,10 @@ Still on the drawn diagram: D1 Mini32 (clone has two rows of holes per side,
 needs a double-row mode) and ESP32-CAM (app list holds internal camera pins;
 the real header is 5V, GND, IO12, IO13, IO15, IO14, IO2, IO4 and GND, U0T, U0R,
 VCC, GND, IO0, IO16, 3V3; which side is which needs checking on a board).
+
+Freenove ESP32-WROVER (4WD Car Kit board) added as a board, 20+20 header read
+from the board labels in Freenove's tutorial; no art yet (uses the drawn
+diagram). Camera GPIOs are RESERVED, leaving 0, 2, 12, 13, 14, 15, 32, 33.
+Ideas for more boards: ESP32 DevKit 30-pin (cheap DevKit V1 variant),
+ESP32-DevKitC-32E, ESP32-WROVER-KIT. Custom boards with a user photo as the
+art would need a tap-to-place-pads step; not started.
