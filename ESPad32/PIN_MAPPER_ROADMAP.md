@@ -2752,6 +2752,55 @@ order of effort vs. value, not a commitment to build all of it:
   be the single most useful thing to actually diagnose this, rather
   than guessing against the source again.
 
+## Firmware distribution and first-run setup (planned, not built)
+
+Goal: a student can go from a blank board to a working device using
+only a phone/tablet, with no PC and no code edits.
+
+**What already exists (checked, not assumed):**
+- The firmware always runs its own AP (`ESPad_Test` / `espad1234`),
+  and the app joins it and sends `CMD_WIFI_STA#` to move the device
+  onto the home network. The device web UI has the same WiFi form.
+- UDP discovery on port 4210 (`ESPAD_DISCOVER` / `ESPAD_HERE#ip#name`),
+  user-settable device name, `CMD_VERSION`, and OTA on port 8080
+  (`/ota/status`, `/ota/upload`).
+- `assets/espad_default_firmware.bin` bundled with the app and flashed
+  over WiFi by "Flash Default" (OTA screen and Settings OTA tab).
+
+**What is missing:**
+- Firmware source is NOT in this repo (delivered as zips, compiled by
+  hand in Arduino IDE). The bundled .bin is a hand-made snapshot that
+  can silently drift from the source, and only D1 Mini32 is supported.
+- Every device shares the same default AP SSID/password (see the
+  "Future settings feature" note above).
+- No wired first-flash path from the phone. OTA only works once the
+  device already runs ESPad firmware.
+- OTA and TCP have no authentication (see Security).
+
+**Plan, in order:**
+1. Put firmware source in a repo (this one under `firmware/`, or its
+   own) and add CI that builds one merged .bin per chip family
+   (ESP32, S3, C3, C6, S2) plus a `manifest.json` (version, chip,
+   sha256). Bundle the output in `assets/`, attach it to GitHub
+   Releases. Removes the manual-snapshot drift.
+2. Firmware: per-device AP name/password (e.g. `ESePAD-XXXX`, WPA2
+   password shown in the app), a serial credential command so the app
+   can send WiFi credentials over the same USB link used to flash,
+   mDNS name, and a version field the app compares with the bundled
+   manifest. Leave Bluetooth provisioning out (S2 and ESP8266 have none).
+3. App: first-run screen: join the device AP with `WifiNetworkSpecifier`
+   (pin traffic to that network), post credentials, find the device by
+   discovery.
+4. App: in-app USB-OTG flasher (esptool serial protocol in Kotlin on a
+   USB-serial library) that writes the bundled .bin, then sends
+   credentials over serial. Native-USB chips (S3/C3/C6) need a
+   different bootloader-entry sequence from CP210x/CH340 boards.
+   Interim: link to the esp32tool WebUSB PWA.
+5. Optional: Linode page using ESP Web Tools for desktop/Chromebook
+   users, same manifest. Web Serial on Android Chrome is Bluetooth-only
+   for now, wired serial depends on Android 17 and device support.
+6. OTA password, tied to the Security item below.
+
 ## Open questions (not yet decided)
 
 - Does "any ESP32 powered device" imply supporting arbitrary
