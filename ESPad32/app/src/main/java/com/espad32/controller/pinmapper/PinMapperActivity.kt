@@ -647,6 +647,7 @@ class PinMapperActivity : AppCompatActivity() {
             }
             if (svgView.load()) {
                 boardContainer.addView(svgView, fullWidth)
+                boardContainer.addView(buildLegend())
                 boardContainer.addView(TextView(this).apply {
                     text = board.diagram.credit
                     textSize = 11f

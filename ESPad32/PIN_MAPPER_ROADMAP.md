@@ -2818,21 +2818,26 @@ only a phone/tablet, with no PC and no code edits.
    for now, wired serial depends on Android 17 and device support.
 6. OTA password, tied to the Security item below.
 
-## Manufacturer SVG pinouts (pilot: Pico 2 W)
+## Manufacturer board art (pilot: Pico 2 W)
 
-Boards can carry an optional `BoardDiagram` (SVG in `assets/pinouts/`
-plus pad geometry). `SvgPinoutView` draws the vendor SVG on a light card
-and lays tap targets, rings and function pills over it; boards without
-one, or whose SVG fails to load, use the drawn `PinoutView`. Pad
-geometry is read from the SVG's pad circles (Raspberry Pi's file has no
-text elements, labels are outlined paths, so positions come from the
-40 `<circle>` pads, evenly spaced). Rendered with AndroidSVG 1.4.
-Unverified on device. To add a board: get its SVG, find the pad
-columns/rows, fill in a `BoardDiagram`. Needs a uniform two-column pad
-grid. Licence: believed CC BY-SA 4.0 for Raspberry Pi's diagrams (credit
-line is shown under the diagram); check each vendor's terms first.
-No zoom yet. Rows are ~18 SVG units apart, so tap targets are small on a
-phone-sized diagram.
+Boards can carry an optional `BoardDiagram`: a board-art SVG in
+`assets/pinouts/` plus pad geometry. `SvgPinoutView` draws the art on the
+app background and puts the same numbered pin dots and function pills as
+`PinoutView` on the real pads. Rows are kept ~44dp apart so they stay
+tappable: on a narrow screen the board fills the width and pills sit on
+the board facing inward, on a wide screen (landscape) pills sit outside it
+like the drawn diagram. Boards without one, or whose SVG fails to load,
+use the drawn `PinoutView`.
+
+The Pico 2 W art was made from Raspberry Pi's pinout SVG with a script
+(python, svgelements): crop to the board and drop every shape that isn't
+fully inside the crop, which removes all vendor labels, number boxes,
+legend and lead lines. Pad geometry comes from the SVG's 40 pad circles.
+To add a board: same treatment, then fill in a `BoardDiagram`. Needs a
+uniform two-column pad grid and a vector (not photo/PNG) source.
+Rendered with AndroidSVG 1.4. Unverified on device. Licence: believed
+CC BY-SA 4.0 for Raspberry Pi's diagrams (credit shown under the
+diagram); check each vendor's terms first. No zoom yet.
 
 ## Open questions (not yet decided)
 

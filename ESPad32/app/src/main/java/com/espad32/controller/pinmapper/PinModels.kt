@@ -89,11 +89,11 @@ data class BoardDef(
 }
 
 /**
- * Geometry of a manufacturer SVG pinout, in the SVG's own coordinates
- * (its viewBox). Assumes the two pad columns have evenly spaced rows, with
- * leftHeader / rightHeader listed top to bottom, one entry per row.
- * [labelSpan] is how far the printed labels reach outward from each pad
- * column; taps beyond it (e.g. on a legend) are ignored.
+ * A board-art SVG (just the board: no vendor labels or legend) plus its pad
+ * geometry, in the SVG's own coordinates (its viewBox). Assumes two pad
+ * columns with evenly spaced rows, with leftHeader / rightHeader listed top
+ * to bottom, one entry per row. The app draws its own numbered pin dots and
+ * function menus over the art.
  */
 data class BoardDiagram(
     val asset: String,
@@ -103,7 +103,6 @@ data class BoardDiagram(
     val rightX: Float,
     val firstY: Float,
     val pitch: Float,
-    val labelSpan: Float,
     val credit: String
 )
 
@@ -509,12 +508,11 @@ object Boards {
         key = "pico_2_w", displayName = "Pico 2 W (RP2350)", maker = "Raspberry Pi",
         leftHeader = PICO_LEFT, rightHeader = PICO_RIGHT, adc1Pins = setOf(26, 27, 28),
         diagram = BoardDiagram(
-            asset = "pinouts/pico2w-pinout.svg",
-            width = 841.89f, height = 595.28f,
-            leftX = 273.0f, rightX = 401.93f,
-            firstY = 145.17f, pitch = 18.4224f,
-            labelSpan = 280f,
-            credit = "Pinout diagram: Raspberry Pi Ltd (CC BY-SA 4.0)"
+            asset = "pinouts/pico2w-board.svg",
+            width = 159f, height = 392f,
+            leftX = 15.0f, rightX = 143.93f,
+            firstY = 28.17f, pitch = 18.4224f,
+            credit = "Board artwork: Raspberry Pi Ltd (CC BY-SA 4.0)"
         )
     )
 

@@ -3,10 +3,12 @@ package com.espad32.controller.pinmapper
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.text.TextUtils
 import android.view.MotionEvent
 import android.view.View
 import com.caverock.androidsvg.SVG
@@ -16,18 +18,22 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Shows a manufacturer's SVG pinout (see [BoardDiagram]) with the same tap
- * behaviour as [PinoutView]: tap a pin's row to choose its function. Pins
- * in use get a ring on the pad and a pill with the assigned function's
- * name laid over the board body. The SVG is drawn on a light card because
- * the vendor artwork is designed for a white background.
+ * Draws a manufacturer's board artwork (SVG, see [BoardDiagram]) on the app
+ * background with the same numbered pin dots and function menus as
+ * [PinoutView], placed on the real pads. Tap a pin's row to choose its
+ * function.
+ *
+ * The artwork is drawn at a size where rows are about 44dp apart so they
+ * stay tappable. On a wide screen the function pills sit outside the board
+ * like the drawn diagram; on a narrow one the board fills the width and the
+ * pills sit on the board, facing inward.
  */
 class SvgPinoutView(context: Context) : View(context) {
 
     var board: BoardDef? = null
     /** gpio -> function label for pins currently assigned. */
     var assigned: Map<Int, String> = emptyMap()
-    /** When true, free pins get a ring (a function is waiting for a pin). */
+    /** When true, free pins are drawn as tap targets (a function is waiting for a pin). */
     var selecting: Boolean = false
     var onPinTap: ((BoardPin) -> Unit)? = null
 
@@ -36,6 +42,13 @@ class SvgPinoutView(context: Context) : View(context) {
     private val d = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+    private val rowDp = 44f
+    private val dotR = 15f * d
+    private val padTop = 6f * d
+    private var s = 1f            // pixels per SVG unit
+    private var artLeft = 0f      // left edge of the artwork, px
+    private var outside = false   // pills outside the board (wide screens)
 
     /** Parses the SVG. Returns false if the board has none or it can't be read. */
     fun load(): Boolean {
@@ -49,98 +62,164 @@ class SvgPinoutView(context: Context) : View(context) {
         }
     }
 
+    private fun computeLayout(w: Int) {
+        val dg = board?.diagram ?: return
+        val sFull = rowDp * d / dg.pitch
+        outside = w >= dg.width * sFull + 2f * 150f * d
+        s = if (outside) sFull else min(w / dg.width, sFull)
+        artLeft = (w - dg.width * s) / 2f
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
+        computeLayout(w)
         val dg = board?.diagram
-        val h = if (dg == null) 0 else (w * dg.height / dg.width).toInt()
+        val h = if (dg == null) 0 else (dg.height * s + 2f * padTop).toInt()
         setMeasuredDimension(w, h)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        computeLayout(w)
         bitmap = null
-        val s = svg ?: return
-        if (w <= 0 || h <= 0) return
+        val sv = svg ?: return
+        val dg = board?.diagram ?: return
         try {
-            val bw = min(w, 2400)
-            val bh = (bw.toFloat() * h / w).roundToInt().coerceAtLeast(1)
+            val bw = (dg.width * s).roundToInt().coerceIn(1, 2400)
+            val bh = (dg.height * s).roundToInt().coerceIn(1, 4000)
             val bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
-            s.setDocumentWidth(bw.toFloat())
-            s.setDocumentHeight(bh.toFloat())
-            s.renderToCanvas(Canvas(bmp))
+            sv.setDocumentWidth(bw.toFloat())
+            sv.setDocumentHeight(bh.toFloat())
+            sv.renderToCanvas(Canvas(bmp))
             bitmap = bmp
         } catch (e: Exception) {
             bitmap = null
         }
     }
 
-    override fun onDraw(canvas: Canvas) {
-        val dg = board?.diagram ?: return
-        val b = board ?: return
-        val w = width.toFloat()
-        val h = height.toFloat()
-        val s = w / dg.width
-
-        // Light card behind the vendor artwork
-        paint.style = Paint.Style.FILL
-        paint.color = 0xFFF3F7F9.toInt()
-        canvas.drawRoundRect(RectF(0f, 0f, w, h), 20f * d, 20f * d, paint)
-        bitmap?.let { canvas.drawBitmap(it, null, RectF(0f, 0f, w, h), bmpPaint) }
-
-        val rows = maxOf(b.leftHeader.size, b.rightHeader.size)
-        for (i in 0 until rows) {
-            val cy = (dg.firstY + dg.pitch * i) * s
-            drawPad(canvas, b.leftHeader.getOrNull(i), dg.leftX * s, cy, true, s, dg)
-            drawPad(canvas, b.rightHeader.getOrNull(i), dg.rightX * s, cy, false, s, dg)
+    // Same colour language as PinoutView: returns stroke, fill, text.
+    private fun colorsFor(pin: BoardPin, inUse: Boolean): Triple<Int, Int, Int> {
+        fun c(x: String) = Color.parseColor(x)
+        return when {
+            inUse -> Triple(UiStyle.ACCENT, c("#04384A"), UiStyle.ACCENT)
+            pin.gpio == null -> {
+                if (pin.silkLabel.contains("GND")) Triple(c("#5F6A73"), c("#101820"), c("#8FA3AD"))
+                else Triple(c("#C96A6A"), c("#2A1416"), c("#E7A3A3"))
+            }
+            pin.status == PinStatus.STRAPPING -> Triple(UiStyle.WARN, UiStyle.WARN_BG, UiStyle.WARN)
+            pin.status == PinStatus.INPUT_ONLY -> Triple(c("#5F7F8C"), c("#0A1B27"), UiStyle.MUTED)
+            pin.status == PinStatus.UART -> Triple(c("#B58CFF"), c("#1E1530"), c("#CDB3FF"))
+            pin.status == PinStatus.RESERVED -> Triple(c("#5F6A73"), c("#101820"), c("#8FA3AD"))
+            else -> Triple(c("#3FBF7F"), c("#0E2A20"), c("#8FE0B4"))
         }
     }
 
-    private fun drawPad(canvas: Canvas, pin: BoardPin?, cx: Float, cy: Float, left: Boolean, s: Float, dg: BoardDiagram) {
-        if (pin == null) return
-        val gpio = pin.gpio ?: return
-        val label = assigned[gpio]
-        val r = 6.2f * s
-        if (label != null) {
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2.6f * d
-            paint.color = UiStyle.ACCENT
-            canvas.drawCircle(cx, cy, r, paint)
-
-            // Function pill over the board body, growing inward from the pad
-            val ph = dg.pitch * s * 0.78f
-            val pillMax = 66f * s
-            paint.style = Paint.Style.FILL
-            paint.textSize = ph * 0.62f
-            paint.typeface = Typeface.DEFAULT_BOLD
-            val text = TextUtils.ellipsize(label, android.text.TextPaint(paint), pillMax - 12f * d, TextUtils.TruncateAt.END).toString()
-            val pw = min(pillMax, paint.measureText(text) + 14f * d)
-            val x0 = if (left) cx + r + 3f * d else cx - r - 3f * d - pw
-            val rect = RectF(x0, cy - ph / 2, x0 + pw, cy + ph / 2)
-            paint.color = UiStyle.ACCENT
-            canvas.drawRoundRect(rect, ph / 2, ph / 2, paint)
-            paint.color = UiStyle.ON_ACCENT
-            canvas.drawText(text, rect.left + 7f * d, cy + paint.textSize * 0.35f, paint)
-        } else if (selecting && pin.status != PinStatus.INPUT_ONLY) {
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2.2f * d
-            paint.color = 0xFF3FBF7F.toInt()
-            canvas.drawCircle(cx, cy, r, paint)
+    override fun onDraw(canvas: Canvas) {
+        val dg = board?.diagram ?: return
+        val b = board ?: return
+        bitmap?.let {
+            canvas.drawBitmap(
+                it, null,
+                RectF(artLeft, padTop, artLeft + dg.width * s, padTop + dg.height * s),
+                bmpPaint
+            )
         }
+        val rows = maxOf(b.leftHeader.size, b.rightHeader.size)
+        val leftX = artLeft + dg.leftX * s
+        val rightX = artLeft + dg.rightX * s
+        for (i in 0 until rows) {
+            val cy = padTop + (dg.firstY + dg.pitch * i) * s
+            b.leftHeader.getOrNull(i)?.let { drawPin(canvas, it, leftX, rightX, cy, true) }
+            b.rightHeader.getOrNull(i)?.let { drawPin(canvas, it, leftX, rightX, cy, false) }
+        }
+    }
+
+    private fun fit(text: String, avail: Float): String {
+        paint.typeface = Typeface.DEFAULT_BOLD
+        paint.textSize = 11.5f * d
+        if (paint.measureText(text) <= avail) return text
+        var t = text
+        while (t.length > 1 && paint.measureText("$t…") > avail) t = t.dropLast(1)
+        return "$t…"
+    }
+
+    private fun drawPin(canvas: Canvas, pin: BoardPin, leftX: Float, rightX: Float, cy: Float, left: Boolean) {
+        val dotX = if (left) leftX else rightX
+        val role = pin.gpio?.let { assigned[it] }
+        val (stroke, fill, text) = colorsFor(pin, role != null)
+
+        // Numbered dot sitting on the pad
+        paint.style = Paint.Style.FILL
+        paint.color = fill
+        canvas.drawCircle(dotX, cy, dotR, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2.5f * d
+        paint.color = if (selecting && pin.gpio != null && pin.status != PinStatus.INPUT_ONLY && role == null)
+            UiStyle.ACCENT else stroke
+        canvas.drawCircle(dotX, cy, dotR, paint)
+        paint.style = Paint.Style.FILL
+        paint.textAlign = Paint.Align.CENTER
+        paint.typeface = Typeface.DEFAULT_BOLD
+        paint.textSize = (if (pin.silkLabel.length > 2) 9f else 11f) * d
+        paint.color = text
+        canvas.drawText(pin.silkLabel, dotX, cy + 4f * d, paint)
+
+        // Menu pill: assigned = solid with the function name; free GPIO = dashed chevron
+        val canAssign = pin.gpio != null && pin.status != PinStatus.INPUT_ONLY
+        if (role == null && !canAssign) return
+
+        // Which way the pill grows from the dot, and how much room it has
+        val growRight = if (outside) !left else left
+        val edge = if (growRight) dotX + dotR + 6f * d else dotX - dotR - 6f * d
+        val maxW = when {
+            outside && left -> edge - 4f * d
+            outside -> width - 4f * d - edge
+            else -> (rightX - leftX) / 2f - dotR - 9f * d
+        }
+        val pillH = 30f * d
+        val label = if (role != null) fit(role, maxW - 30f * d) else ""
+        val pw = if (role != null) min(maxW, paint.measureText(label) + 36f * d) else 34f * d
+        val l = if (growRight) edge else edge - pw
+        val rect = RectF(l, cy - pillH / 2, l + pw, cy + pillH / 2)
+
+        paint.style = Paint.Style.FILL
+        paint.color = if (role != null) Color.parseColor("#003850") else Color.parseColor("#B007131C")
+        canvas.drawRoundRect(rect, pillH / 2, pillH / 2, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = (if (role != null) 2f else 1.5f) * d
+        paint.color = if (role != null) UiStyle.ACCENT else if (selecting) UiStyle.ACCENT else stroke
+        paint.pathEffect = if (role == null) DashPathEffect(floatArrayOf(4f * d, 3f * d), 0f) else null
+        canvas.drawRoundRect(rect, pillH / 2, pillH / 2, paint)
+        paint.pathEffect = null
+
+        if (role != null) {
+            paint.style = Paint.Style.FILL
+            paint.textAlign = Paint.Align.LEFT
+            paint.typeface = Typeface.DEFAULT_BOLD
+            paint.textSize = 11.5f * d
+            paint.color = UiStyle.TEXT
+            canvas.drawText(label, l + 12f * d, cy + 4f * d, paint)
+        }
+        val cx = if (role != null) l + pw - 14f * d else l + pw / 2
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f * d
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.color = if (role != null) UiStyle.ACCENT else stroke
+        val chevron = Path().apply {
+            moveTo(cx - 4f * d, cy - 1.5f * d); lineTo(cx, cy + 2.5f * d); lineTo(cx + 4f * d, cy - 1.5f * d)
+        }
+        canvas.drawPath(chevron, paint)
+        paint.strokeCap = Paint.Cap.BUTT
     }
 
     private fun pinAt(x: Float, y: Float): BoardPin? {
         val dg = board?.diagram ?: return null
         val b = board ?: return null
-        val s = width / dg.width
-        val ux = x / s
-        val uy = y / s
-        val left = ux < (dg.leftX + dg.rightX) / 2
-        if (left && ux < dg.leftX - dg.labelSpan) return null
-        if (!left && ux > dg.rightX + dg.labelSpan) return null
-        val row = ((uy - dg.firstY) / dg.pitch).roundToInt()
-        val list = if (left) b.leftHeader else b.rightHeader
+        val rowPx = dg.pitch * s
+        val row = ((y - padTop - dg.firstY * s) / rowPx).roundToInt()
+        val list = if (x < width / 2f) b.leftHeader else b.rightHeader
         if (row !in list.indices) return null
-        if (abs(uy - (dg.firstY + row * dg.pitch)) > dg.pitch * 0.5f) return null
+        if (abs(y - (padTop + (dg.firstY + dg.pitch * row) * s)) > rowPx * 0.5f) return null
         return list[row]
     }
 
