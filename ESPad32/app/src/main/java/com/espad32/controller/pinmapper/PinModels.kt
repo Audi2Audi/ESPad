@@ -275,6 +275,27 @@ object Boards {
         )
     )
 
+    // ESP32 DevKit V1, the common 30-pin version (15 pins per side, no flash
+    // pins and no GPIO0 on the header). USB end at the bottom; order from the
+    // published DOIT / Last Minute Engineers tables.
+    val ESP32_DEVKIT_30 = BoardDef(
+        key = "esp32_devkit_30pin",
+        displayName = "ESP32 DevKit V1 (30-pin)",
+        maker = "DOIT",
+        leftHeader = listOf(
+            x("EN"), g("VP", 36, PinStatus.INPUT_ONLY), g("VN", 39, PinStatus.INPUT_ONLY),
+            g("34", 34, PinStatus.INPUT_ONLY), g("35", 35, PinStatus.INPUT_ONLY),
+            g("32", 32), g("33", 33), g("25", 25), g("26", 26), g("27", 27), g("14", 14),
+            g("12", 12, PinStatus.STRAPPING), g("13", 13), x("GND"), x("VIN")
+        ),
+        rightHeader = listOf(
+            g("23", 23), g("22", 22), g("TX0", 1, PinStatus.UART), g("RX0", 3, PinStatus.UART),
+            g("21", 21), g("19", 19), g("18", 18), g("5", 5),
+            g("TX2 (17)", 17), g("RX2 (16)", 16), g("4", 4),
+            g("2", 2, PinStatus.STRAPPING), g("15", 15, PinStatus.STRAPPING), x("GND"), x("3V3")
+        )
+    )
+
     // Freenove ESP32-WROVER board (from the Freenove 4WD Car Kit): the board
     // that ships with the kit, USB-C uploader, camera ribbon connector, 20 pins
     // per side. Header order read from the board's own labels (USB end at the
@@ -630,7 +651,7 @@ object Boards {
     )
 
     val ALL = listOf(
-        D1_MINI32, ESP32_DEVKIT_V1, FREENOVE_ESP32_WROVER, ESP32_CAM_AI_THINKER, ESP32_S3_DEVKIT, ESP32_C3_DEVKIT,
+        D1_MINI32, ESP32_DEVKIT_V1, ESP32_DEVKIT_30, FREENOVE_ESP32_WROVER, ESP32_CAM_AI_THINKER, ESP32_S3_DEVKIT, ESP32_C3_DEVKIT,
         ESP32_C6_DEVKIT, ESP32_S2_DEVKIT,
         ARDUINO_NANO_ESP32, XIAO_ESP32_C3, XIAO_ESP32_S3, ADAFRUIT_FEATHER_ESP32_S3,
         PICO_W, PICO_2_W, D1_MINI_ESP8266, NODEMCU_ESP8266
