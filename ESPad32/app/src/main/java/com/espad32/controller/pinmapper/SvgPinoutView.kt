@@ -44,7 +44,7 @@ class SvgPinoutView(context: Context) : View(context) {
     private val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
     private val rowDp = 44f
-    private val pillRoom = 88f * d      // minimum room for a menu pill beside each pin
+    private val pillRoom = 80f * d      // minimum room for a menu pill beside each pin
     private val padTop = 6f * d
     private var s = 1f            // pixels per SVG unit
     private var artLeft = 0f      // left edge of the artwork, px
@@ -72,12 +72,12 @@ class SvgPinoutView(context: Context) : View(context) {
         val sFull = rowDp * d / dg.pitch
         val outer = 11f * d + 5f * d + pillRoom + 4f * d
         val sFit = (w / 2f - outer) / (dg.width / 2f - dg.leftX)
-        s = min(sFull, sFit).coerceAtLeast(0.5f * d)
+        s = min(sFull, sFit).coerceAtLeast(0.01f)
         artLeft = (w - dg.width * s) / 2f
         val pitchPx = dg.pitch * s
-        dotR = (pitchPx * 0.45f).coerceIn(9f * d, 15f * d)
-        pillH = (pitchPx * 0.8f).coerceIn(17f * d, 30f * d)
-        textPx = (pillH * 0.45f)
+        dotR = (pitchPx * 0.42f).coerceIn(5f * d, 15f * d)
+        pillH = (pitchPx * 0.86f).coerceIn(15f * d, 30f * d)
+        textPx = (pillH * 0.5f).coerceAtLeast(9f * d)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -191,13 +191,15 @@ class SvgPinoutView(context: Context) : View(context) {
         paint.color = if (selecting && pin.gpio != null && pin.status != PinStatus.INPUT_ONLY && role == null)
             UiStyle.ACCENT else stroke
         canvas.drawCircle(dotX, cy, dotR, paint)
-        val num = numberOf(pin)
+        // Numbered boards show the physical pin number in the dot; the rest
+        // leave it plain (their names are in the pill, which has more room).
+        val num = if (numbered) numberOf(pin) else ""
         paint.style = Paint.Style.FILL
         paint.textAlign = Paint.Align.CENTER
         paint.typeface = Typeface.DEFAULT_BOLD
         paint.textSize = (if (num.length > 2) 0.62f else 0.9f) * dotR
         paint.color = text
-        canvas.drawText(num, dotX, cy + paint.textSize * 0.35f, paint)
+        if (num.isNotEmpty()) canvas.drawText(num, dotX, cy + paint.textSize * 0.35f, paint)
 
         // Outside the board, right next to the pin
         val edge = if (left) dotX - dotR - 5f * d else dotX + dotR + 5f * d
@@ -217,7 +219,7 @@ class SvgPinoutView(context: Context) : View(context) {
         }
 
         // Menu pill: GPIO name, plus the assigned function if there is one
-        val gpName = if (numbered) pin.silkLabel else ""
+        val gpName = pin.silkLabel
         val label = when {
             role != null && gpName.isNotEmpty() -> fit("$gpName · $role", room - 24f * d)
             role != null -> fit(role, room - 24f * d)
