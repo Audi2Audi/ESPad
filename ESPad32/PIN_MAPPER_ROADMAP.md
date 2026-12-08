@@ -2852,3 +2852,11 @@ diagram); check each vendor's terms first. No zoom yet.
   protocol?
 - Should custom boards/devices be phone-local only, or shareable
   (a small community library of profiles)?
+
+Status: Pico 2 W (Raspberry Pi, CC BY-SA 4.0), NodeMCU ESP8266 and D1 Mini
+ESP8266 (Fritzing parts, CC BY-SA 3.0) have art. Boards whose pads have no
+physical numbers set `physicalNumbers = false`; the dot then shows the
+silkscreen name. NodeMCU's left header was corrected to the real 15 pins.
+Still to do: Pico W, ESP32 DevKit V1, ESP32-CAM, D1 Mini32, Espressif
+DevKitC/DevKitM boards, XIAO C3/S3, Nano ESP32, Feather ESP32-S3 (12/16 rows
+needs a separate `rightFirstY`). Raster art needs crop support first.

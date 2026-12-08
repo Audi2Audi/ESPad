@@ -535,7 +535,15 @@ object Boards {
             g("TX", 1, PinStatus.UART), g("RX", 3, PinStatus.UART), g("D1", 5), g("D2", 4),
             g("D3", 0, PinStatus.STRAPPING), g("D4", 2, PinStatus.STRAPPING), x("GND"), x("5V")
         ),
-        adc1Pins = setOf(17)
+        adc1Pins = setOf(17),
+        diagram = BoardDiagram(
+            asset = "pinouts/d1mini-board.svg",
+            width = 72.567f, height = 96.945f,
+            leftX = 3.885f, rightX = 68.685f,
+            firstY = 20.6f, pitch = 7.2f,
+            credit = "Board artwork: Fritzing (CC BY-SA 3.0)",
+            physicalNumbers = false
+        )
     )
 
     // NodeMCU v3 / DevKit (ESP8266). Pin reference only. SD0-SD3/CMD/CLK
@@ -545,10 +553,10 @@ object Boards {
         displayName = "NodeMCU (ESP8266)",
         maker = "NodeMCU",
         leftHeader = listOf(
-            g("A0", 17, PinStatus.INPUT_ONLY), x("GND"), x("VIN"),
+            g("A0", 17, PinStatus.INPUT_ONLY), x("RSV"), x("RSV"),
             g("SD3", 10, PinStatus.RESERVED), g("SD2", 9, PinStatus.RESERVED), g("SD1", 8, PinStatus.RESERVED),
             g("CMD", 11, PinStatus.RESERVED), g("SD0", 7, PinStatus.RESERVED), g("CLK", 6, PinStatus.RESERVED),
-            x("GND"), x("3V3"), x("EN"), x("RST")
+            x("GND"), x("3V3"), x("EN"), x("RST"), x("GND"), x("VIN")
         ),
         rightHeader = listOf(
             g("D0", 16), g("D1", 5), g("D2", 4), g("D3", 0, PinStatus.STRAPPING),
@@ -556,7 +564,15 @@ object Boards {
             g("D5", 14), g("D6", 12), g("D7", 13), g("D8", 15, PinStatus.STRAPPING),
             g("RX", 3, PinStatus.UART), g("TX", 1, PinStatus.UART), x("GND"), x("3V3")
         ),
-        adc1Pins = setOf(17)
+        adc1Pins = setOf(17),
+        diagram = BoardDiagram(
+            asset = "pinouts/nodemcu-board.svg",
+            width = 70.3f, height = 138.1f,
+            leftX = 3.083f, rightX = 67.36f,
+            firstY = 17.37f, pitch = 7.16f,
+            credit = "Board artwork: Fritzing (CC BY-SA 3.0)",
+            physicalNumbers = false
+        )
     )
 
     val ALL = listOf(
