@@ -1,25 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 840" width="700" height="840">
 
   <defs>
-    <mask id="drill-mask">
-      <rect x="0" y="0" width="700" height="840" fill="white"/>
-      <circle cx="60" cy="80" r="17" fill="black"/>
-      <circle cx="60" cy="180" r="17" fill="black"/>
-      <circle cx="60" cy="280" r="17" fill="black"/>
-      <circle cx="60" cy="380" r="17" fill="black"/>
-      <circle cx="60" cy="480" r="17" fill="black"/>
-      <circle cx="60" cy="580" r="17" fill="black"/>
-      <circle cx="60" cy="680" r="17" fill="black"/>
-      <circle cx="640" cy="80" r="17" fill="black"/>
-      <circle cx="640" cy="180" r="17" fill="black"/>
-      <circle cx="640" cy="280" r="17" fill="black"/>
-      <circle cx="640" cy="380" r="17" fill="black"/>
-      <circle cx="640" cy="480" r="17" fill="black"/>
-      <circle cx="640" cy="580" r="17" fill="black"/>
-      <circle cx="640" cy="680" r="17" fill="black"/>
-    </mask>
-  </defs>
-  <g mask="url(#drill-mask)">
+    </defs>
+  <g>
     <rect x="1" y="1" width="698" height="778" rx="26" fill="#1b1f23" stroke="#0d1012" stroke-width="2"/>
     <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="4" fill="none">
       <path d="M 102 80 L 146 124 L 146 640"/>

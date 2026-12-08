@@ -1,51 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 828 2020" width="828" height="2020">
 
   <defs>
-    <mask id="drill-mask">
-      <rect x="0" y="0" width="828" height="2020" fill="white"/>
-      <circle cx="64" cy="60" r="17" fill="black"/>
-      <circle cx="64" cy="160" r="17" fill="black"/>
-      <circle cx="64" cy="260" r="17" fill="black"/>
-      <circle cx="64" cy="360" r="17" fill="black"/>
-      <circle cx="64" cy="460" r="17" fill="black"/>
-      <circle cx="64" cy="560" r="17" fill="black"/>
-      <circle cx="64" cy="660" r="17" fill="black"/>
-      <circle cx="64" cy="760" r="17" fill="black"/>
-      <circle cx="64" cy="860" r="17" fill="black"/>
-      <circle cx="64" cy="960" r="17" fill="black"/>
-      <circle cx="64" cy="1060" r="17" fill="black"/>
-      <circle cx="64" cy="1160" r="17" fill="black"/>
-      <circle cx="64" cy="1260" r="17" fill="black"/>
-      <circle cx="64" cy="1360" r="17" fill="black"/>
-      <circle cx="64" cy="1460" r="17" fill="black"/>
-      <circle cx="64" cy="1560" r="17" fill="black"/>
-      <circle cx="64" cy="1660" r="17" fill="black"/>
-      <circle cx="64" cy="1760" r="17" fill="black"/>
-      <circle cx="64" cy="1860" r="17" fill="black"/>
-      <circle cx="64" cy="1960" r="17" fill="black"/>
-      <circle cx="764" cy="60" r="17" fill="black"/>
-      <circle cx="764" cy="160" r="17" fill="black"/>
-      <circle cx="764" cy="260" r="17" fill="black"/>
-      <circle cx="764" cy="360" r="17" fill="black"/>
-      <circle cx="764" cy="460" r="17" fill="black"/>
-      <circle cx="764" cy="560" r="17" fill="black"/>
-      <circle cx="764" cy="660" r="17" fill="black"/>
-      <circle cx="764" cy="760" r="17" fill="black"/>
-      <circle cx="764" cy="860" r="17" fill="black"/>
-      <circle cx="764" cy="960" r="17" fill="black"/>
-      <circle cx="764" cy="1060" r="17" fill="black"/>
-      <circle cx="764" cy="1160" r="17" fill="black"/>
-      <circle cx="764" cy="1260" r="17" fill="black"/>
-      <circle cx="764" cy="1360" r="17" fill="black"/>
-      <circle cx="764" cy="1460" r="17" fill="black"/>
-      <circle cx="764" cy="1560" r="17" fill="black"/>
-      <circle cx="764" cy="1660" r="17" fill="black"/>
-      <circle cx="764" cy="1760" r="17" fill="black"/>
-      <circle cx="764" cy="1860" r="17" fill="black"/>
-      <circle cx="764" cy="1960" r="17" fill="black"/>
-    </mask>
-  </defs>
-  <g mask="url(#drill-mask)">
+    </defs>
+  <g>
     <rect x="1" y="1" width="826" height="1968" rx="26" fill="#0e6b38" stroke="#094a26" stroke-width="2"/>
     <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="4" fill="none">
       <path d="M 106 60 L 150 104 L 150 1830"/>

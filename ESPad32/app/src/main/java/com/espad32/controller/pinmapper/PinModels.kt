@@ -448,7 +448,7 @@ object Boards {
         )
     )
 
-    // ESP32-S2-DevKitM-1. VERIFY header order against your board.
+    // ESP32-S2-DevKitM-1. Header order and the 21+21 count match Espressif's J1/J3 tables.
     // Strapping: GPIO0, 45, 46 (46 is input-only). USB: GPIO19/20.
     val ESP32_S2_DEVKIT = BoardDef(
         key = "esp32_s2_devkit",
@@ -466,7 +466,12 @@ object Boards {
             g("36", 36), g("35", 35), g("34", 34), g("33", 33), g("26", 26), g("21", 21),
             g("20 (USB D+)", 20, PinStatus.STRAPPING), g("19 (USB D-)", 19, PinStatus.STRAPPING), g("18", 18)
         ),
-        adc1Pins = S3_ADC1
+        adc1Pins = S3_ADC1,
+        diagram = BoardDiagram(
+            asset = "pinouts/esp32_s2_devkitm_1.svg",
+            width = 920f, height = 2160f, leftX = 64f, rightX = 856f,
+            firstY = 60f, pitch = 100f, credit = "", physicalNumbers = false
+        )
     )
 
     // Adafruit ESP32-S3 Feather. VERIFY SDA/SCL and header order.
