@@ -649,7 +649,7 @@ class PinMapperActivity : AppCompatActivity() {
             if (svgView.load()) {
                 boardContainer.addView(svgView, fullWidth)
                 boardContainer.addView(buildLegend())
-                boardContainer.addView(TextView(this).apply {
+                if (board.diagram.credit.isNotBlank()) boardContainer.addView(TextView(this).apply {
                     text = board.diagram.credit
                     textSize = 11f
                     setTextColor(Color.parseColor("#8FB3C0"))

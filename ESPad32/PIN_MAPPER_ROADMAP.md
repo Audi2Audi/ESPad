@@ -2860,3 +2860,14 @@ silkscreen name. NodeMCU's left header was corrected to the real 15 pins.
 Still to do: Pico W, ESP32 DevKit V1, ESP32-CAM, D1 Mini32, Espressif
 DevKitC/DevKitM boards, XIAO C3/S3, Nano ESP32, Feather ESP32-S3 (12/16 rows
 needs a separate `rightFirstY`). Raster art needs crop support first.
+
+Update (Dec 8): art added for DOIT DevKit V1, ESP32-S3 DevKitC-1, ESP32-C3
+DevKitM-1, ESP32-C6 DevKitC-1, XIAO ESP32-C3/S3 and Pico W (generated
+illustrations, no credit line). `BoardDiagram.flipped` is for art drawn USB
+down when the pin lists run USB-end first (Pico, XIAO). S3 DevKitC-1 (22/22),
+C3 DevKitM-1 (15/15) and C6 (NC pin added, 16/16) pin lists were corrected to
+Espressif's header tables so rows match the art. Held back, art row counts
+disagree with the real board or the pin list: ESP32-S2 DevKitM-1 (real 21/21,
+art 22/22), D1 Mini32 (art 10/10), ESP32-CAM (list models internal camera
+pins, art shows the 8+8 header), Feather ESP32-S3 (12/16 art, pin list
+unverified), Nano ESP32 (list 14/16, real 15/15).

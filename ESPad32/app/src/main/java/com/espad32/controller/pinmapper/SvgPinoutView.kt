@@ -134,13 +134,14 @@ class SvgPinoutView(context: Context) : View(context) {
                 bmpPaint
             )
         }
-        val rows = maxOf(b.leftHeader.size, b.rightHeader.size)
+        val (leftList, rightList) = sides()
+        val rows = maxOf(leftList.size, rightList.size)
         val leftX = artLeft + dg.leftX * s
         val rightX = artLeft + dg.rightX * s
         for (i in 0 until rows) {
             val cy = padTop + (dg.firstY + dg.pitch * i) * s
-            b.leftHeader.getOrNull(i)?.let { drawPin(canvas, it, i, b.leftHeader.size + b.rightHeader.size, leftX, rightX, cy, true) }
-            b.rightHeader.getOrNull(i)?.let { drawPin(canvas, it, i, b.leftHeader.size + b.rightHeader.size, leftX, rightX, cy, false) }
+            leftList.getOrNull(i)?.let { drawPin(canvas, it, i, leftX, rightX, cy, true) }
+            rightList.getOrNull(i)?.let { drawPin(canvas, it, i, leftX, rightX, cy, false) }
         }
     }
 
@@ -153,14 +154,29 @@ class SvgPinoutView(context: Context) : View(context) {
         return "$t…"
     }
 
-    /** Physical pin number (1..N, down the left then up the right), if the board uses them. */
-    private fun numberOf(pin: BoardPin, row: Int, left: Boolean, total: Int): String {
-        val dg = board?.diagram
-        if (dg == null || !dg.physicalNumbers) return pin.silkLabel
-        return if (left) (row + 1).toString() else (total - row).toString()
+    /** The pins in the art's left and right columns, top to bottom. */
+    private fun sides(): Pair<List<BoardPin>, List<BoardPin>> {
+        val b = board ?: return emptyList<BoardPin>() to emptyList()
+        return if (b.diagram?.flipped == true) b.rightHeader.reversed() to b.leftHeader.reversed()
+        else b.leftHeader to b.rightHeader
     }
 
-    private fun drawPin(canvas: Canvas, pin: BoardPin, row: Int, total: Int, leftX: Float, rightX: Float, cy: Float, left: Boolean) {
+    /**
+     * Physical pin number (1..N, down the board's own left list then up its
+     * right list), if the board uses them. Found from the pin itself so it
+     * stays right when the art is flipped.
+     */
+    private fun numberOf(pin: BoardPin): String {
+        val b = board
+        if (b == null || b.diagram?.physicalNumbers != true) return pin.silkLabel
+        val li = b.leftHeader.indexOfFirst { it === pin }
+        if (li >= 0) return (li + 1).toString()
+        val ri = b.rightHeader.indexOfFirst { it === pin }
+        val total = b.leftHeader.size + b.rightHeader.size
+        return if (ri >= 0) (total - ri).toString() else pin.silkLabel
+    }
+
+    private fun drawPin(canvas: Canvas, pin: BoardPin, row: Int, leftX: Float, rightX: Float, cy: Float, left: Boolean) {
         val dotX = if (left) leftX else rightX
         val role = pin.gpio?.let { assigned[it] }
         val (stroke, fill, text) = colorsFor(pin, role != null)
@@ -175,7 +191,7 @@ class SvgPinoutView(context: Context) : View(context) {
         paint.color = if (selecting && pin.gpio != null && pin.status != PinStatus.INPUT_ONLY && role == null)
             UiStyle.ACCENT else stroke
         canvas.drawCircle(dotX, cy, dotR, paint)
-        val num = numberOf(pin, row, left, total)
+        val num = numberOf(pin)
         paint.style = Paint.Style.FILL
         paint.textAlign = Paint.Align.CENTER
         paint.typeface = Typeface.DEFAULT_BOLD
@@ -249,7 +265,8 @@ class SvgPinoutView(context: Context) : View(context) {
         val b = board ?: return null
         val rowPx = dg.pitch * s
         val row = ((y - padTop - dg.firstY * s) / rowPx).roundToInt()
-        val list = if (x < width / 2f) b.leftHeader else b.rightHeader
+        val (leftList, rightList) = sides()
+        val list = if (x < width / 2f) leftList else rightList
         if (row !in list.indices) return null
         if (abs(y - (padTop + (dg.firstY + dg.pitch * row) * s)) > rowPx * 0.5f) return null
         return list[row]

@@ -107,7 +107,12 @@ data class BoardDiagram(
     // True when the board's pins have physical numbers 1..N running down the
     // left header then up the right (Pico style). The pin dot then shows that
     // number and the menu pill carries the GPIO name.
-    val physicalNumbers: Boolean = true
+    val physicalNumbers: Boolean = true,
+    // True when the art is drawn with the USB end at the bottom but the
+    // board's header lists run USB-end first (Pico, XIAO, Feather, Nano).
+    // The view then shows the lists rotated half a turn: the left column
+    // is the right list read backwards and vice versa.
+    val flipped: Boolean = false
 )
 
 /** A device profile: train, RC car, etc. Mirrors the firmware profile concept. */
@@ -213,6 +218,11 @@ object Boards {
             BoardPin("D1", 8, PinStatus.RESERVED),
             BoardPin("D0", 7, PinStatus.RESERVED),
             BoardPin("CLK", 6, PinStatus.RESERVED)
+        ),
+        diagram = BoardDiagram(
+            asset = "pinouts/doit_esp32_devkit_v1.svg",
+            width = 960f, height = 1960f, leftX = 64f, rightX = 896f,
+            firstY = 60f, pitch = 100f, credit = "", physicalNumbers = false
         )
     )
 
@@ -275,53 +285,32 @@ object Boards {
         key = "esp32_s3_devkit",
         displayName = "ESP32-S3 DevKitC-1",
         leftHeader = listOf(
-            BoardPin("3V3", null, PinStatus.RESERVED),
-            BoardPin("EN", null, PinStatus.RESERVED),
-            BoardPin("4", 4, PinStatus.AVAILABLE),
-            BoardPin("5", 5, PinStatus.AVAILABLE),
-            BoardPin("6", 6, PinStatus.AVAILABLE),
-            BoardPin("7", 7, PinStatus.AVAILABLE),
-            BoardPin("15", 15, PinStatus.AVAILABLE),
-            BoardPin("16", 16, PinStatus.AVAILABLE),
-            BoardPin("17", 17, PinStatus.AVAILABLE),
-            BoardPin("18", 18, PinStatus.AVAILABLE),
-            BoardPin("8", 8, PinStatus.AVAILABLE),
-            BoardPin("3", 3, PinStatus.STRAPPING),
-            BoardPin("46", 46, PinStatus.STRAPPING),
-            BoardPin("9", 9, PinStatus.AVAILABLE),
-            BoardPin("10", 10, PinStatus.AVAILABLE),
-            BoardPin("11", 11, PinStatus.AVAILABLE),
-            BoardPin("12", 12, PinStatus.AVAILABLE),
-            BoardPin("13", 13, PinStatus.AVAILABLE),
-            BoardPin("14", 14, PinStatus.AVAILABLE)
+            x("3V3"), x("3V3"), x("RST"),
+            g("4", 4), g("5", 5), g("6", 6), g("7", 7),
+            g("15", 15), g("16", 16), g("17", 17), g("18", 18),
+            g("8", 8), g("3", 3, PinStatus.STRAPPING), g("46", 46, PinStatus.STRAPPING),
+            g("9", 9), g("10", 10), g("11", 11), g("12", 12), g("13", 13), g("14", 14),
+            x("5V"), x("GND")
         ),
         rightHeader = listOf(
-            BoardPin("GND", null, PinStatus.RESERVED),
-            BoardPin("43 (TX0)", 43, PinStatus.UART),
-            BoardPin("44 (RX0)", 44, PinStatus.UART),
-            BoardPin("1", 1, PinStatus.AVAILABLE),
-            BoardPin("2", 2, PinStatus.AVAILABLE),
-            BoardPin("42", 42, PinStatus.AVAILABLE),
-            BoardPin("41", 41, PinStatus.AVAILABLE),
-            BoardPin("40", 40, PinStatus.AVAILABLE),
-            BoardPin("39", 39, PinStatus.AVAILABLE),
-            BoardPin("38", 38, PinStatus.AVAILABLE),
-            BoardPin("37", 37, PinStatus.RESERVED), // often PSRAM on octal variants
-            BoardPin("36", 36, PinStatus.RESERVED), // often PSRAM on octal variants
-            BoardPin("35", 35, PinStatus.RESERVED), // often PSRAM on octal variants
-            BoardPin("0", 0, PinStatus.STRAPPING),
-            BoardPin("45", 45, PinStatus.STRAPPING),
-            BoardPin("48", 48, PinStatus.AVAILABLE),
-            BoardPin("47", 47, PinStatus.AVAILABLE),
-            BoardPin("21", 21, PinStatus.AVAILABLE),
-            BoardPin("20 (USB D+)", 20, PinStatus.STRAPPING), // native USB if used - risky to repurpose
-            BoardPin("19 (USB D-)", 19, PinStatus.STRAPPING)  // native USB if used - risky to repurpose
+            x("GND"), g("43 (TX0)", 43, PinStatus.UART), g("44 (RX0)", 44, PinStatus.UART),
+            g("1", 1), g("2", 2), g("42", 42), g("41", 41), g("40", 40), g("39", 39), g("38", 38),
+            g("37", 37, PinStatus.RESERVED), // often PSRAM on octal variants
+            g("36", 36, PinStatus.RESERVED), // often PSRAM on octal variants
+            g("35", 35, PinStatus.RESERVED), // often PSRAM on octal variants
+            g("0", 0, PinStatus.STRAPPING), g("45", 45, PinStatus.STRAPPING),
+            g("48", 48), g("47", 47), g("21", 21),
+            g("20 (USB D+)", 20, PinStatus.STRAPPING), // native USB if used - risky to repurpose
+            g("19 (USB D-)", 19, PinStatus.STRAPPING), // native USB if used - risky to repurpose
+            x("GND"), x("GND")
         ),
-        // S3's ADC1 is GPIO1-10 — completely different from the
-        // original ESP32's 32/33/34/35/36/39. Getting this wrong meant
-        // Analog Input creation on this board would reject its actual
-        // valid pins.
-        adc1Pins = setOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+        // S3's ADC1 is GPIO1-10, unlike the original ESP32.
+        adc1Pins = setOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
+        diagram = BoardDiagram(
+            asset = "pinouts/esp32_s3_devkitc_1.svg",
+            width = 1000f, height = 2260f, leftX = 64f, rightX = 936f,
+            firstY = 60f, pitch = 100f, credit = "", physicalNumbers = false
+        )
     )
 
     // ESP32-C3-DevKitM-1 — RISC-V, single core, fewer pins, cheaper.
@@ -332,31 +321,25 @@ object Boards {
         key = "esp32_c3_devkit",
         maker = "Espressif",
         displayName = "ESP32-C3 DevKitM-1",
+        // J1 / J3 as in Espressif's header tables. IO18/IO19 are native USB.
         leftHeader = listOf(
-            BoardPin("3V3", null, PinStatus.RESERVED),
-            BoardPin("EN", null, PinStatus.RESERVED),
-            BoardPin("4", 4, PinStatus.AVAILABLE),
-            BoardPin("5", 5, PinStatus.AVAILABLE),
-            BoardPin("6", 6, PinStatus.AVAILABLE),
-            BoardPin("7", 7, PinStatus.AVAILABLE),
-            BoardPin("8", 8, PinStatus.STRAPPING),
-            BoardPin("9", 9, PinStatus.STRAPPING),
-            BoardPin("10", 10, PinStatus.AVAILABLE)
+            x("GND"), x("3V3"), x("3V3"), g("2", 2, PinStatus.STRAPPING), g("3", 3),
+            x("GND"), x("RST"), x("GND"), g("0", 0), g("1", 1), g("10", 10),
+            x("GND"), x("5V"), x("5V"), x("GND")
         ),
         rightHeader = listOf(
-            BoardPin("GND", null, PinStatus.RESERVED),
-            BoardPin("0", 0, PinStatus.AVAILABLE),
-            BoardPin("1", 1, PinStatus.AVAILABLE),
-            BoardPin("2", 2, PinStatus.STRAPPING),
-            BoardPin("3", 3, PinStatus.AVAILABLE),
-            BoardPin("21 (TX0)", 21, PinStatus.UART),
-            BoardPin("20 (RX0)", 20, PinStatus.UART),
-            BoardPin("18", 18, PinStatus.AVAILABLE),
-            BoardPin("19", 19, PinStatus.AVAILABLE)
+            x("GND"), g("21 (TX0)", 21, PinStatus.UART), g("20 (RX0)", 20, PinStatus.UART), x("GND"),
+            g("9", 9, PinStatus.STRAPPING), g("8", 8, PinStatus.STRAPPING), x("GND"),
+            g("7", 7), g("6", 6), g("5", 5), g("4", 4), x("GND"),
+            g("18 (USB D-)", 18, PinStatus.STRAPPING), g("19 (USB D+)", 19, PinStatus.STRAPPING), x("GND")
         ),
-        // C3's ADC1 is GPIO0-4 — again, nothing like the original
-        // ESP32's numbering.
-        adc1Pins = setOf(0, 1, 2, 3, 4)
+        // C3's ADC1 is GPIO0-4.
+        adc1Pins = setOf(0, 1, 2, 3, 4),
+        diagram = BoardDiagram(
+            asset = "pinouts/esp32_c3_devkitm_1.svg",
+            width = 860f, height = 1560f, leftX = 64f, rightX = 796f,
+            firstY = 60f, pitch = 100f, credit = "", physicalNumbers = false
+        )
     )
 
 
@@ -410,7 +393,12 @@ object Boards {
             g("D10", 10), g("D9", 9, PinStatus.STRAPPING), g("D8", 8, PinStatus.STRAPPING),
             g("D7/RX", 20, PinStatus.UART)
         ),
-        adc1Pins = setOf(0, 1, 2, 3, 4)
+        adc1Pins = setOf(0, 1, 2, 3, 4),
+        diagram = BoardDiagram(
+            asset = "pinouts/xiao_esp32_c3.svg",
+            width = 700f, height = 840f, leftX = 60f, rightX = 640f,
+            firstY = 80f, pitch = 100f, credit = "", physicalNumbers = false, flipped = true
+        )
     )
 
     // Seeed XIAO ESP32-S3 (also the Sense variant's edge pins).
@@ -427,7 +415,12 @@ object Boards {
             g("D10", 9), g("D9", 8), g("D8", 7),
             g("D7/RX", 44, PinStatus.UART)
         ),
-        adc1Pins = S3_ADC1
+        adc1Pins = S3_ADC1,
+        diagram = BoardDiagram(
+            asset = "pinouts/xiao_esp32_s3.svg",
+            width = 700f, height = 840f, leftX = 60f, rightX = 640f,
+            firstY = 80f, pitch = 100f, credit = "", physicalNumbers = false, flipped = true
+        )
     )
 
     // ESP32-C6-DevKitC-1 (Wi-Fi 6). Strapping: GPIO4, 5, 8, 9, 15.
@@ -439,15 +432,20 @@ object Boards {
         leftHeader = listOf(
             x("3V3"), x("RST"), g("4", 4, PinStatus.STRAPPING), g("5", 5, PinStatus.STRAPPING),
             g("6", 6), g("7", 7), g("0", 0), g("1", 1), g("8", 8, PinStatus.STRAPPING),
-            g("10", 10), g("11", 11), g("2", 2), g("3", 3), x("5V"), x("GND")
+            g("10", 10), g("11", 11), g("2", 2), g("3", 3), x("5V"), x("GND"), x("NC")
         ),
         rightHeader = listOf(
             x("GND"), g("TX (16)", 16, PinStatus.UART), g("RX (17)", 17, PinStatus.UART),
             g("15", 15, PinStatus.STRAPPING), g("23", 23), g("22", 22), g("21", 21), g("20", 20),
             g("19", 19), g("18", 18), g("9", 9, PinStatus.STRAPPING), x("GND"),
-            g("13 (USB D+)", 13, PinStatus.STRAPPING), g("12 (USB D-)", 12, PinStatus.STRAPPING), x("GND")
+            g("13 (USB D+)", 13, PinStatus.STRAPPING), g("12 (USB D-)", 12, PinStatus.STRAPPING), x("GND"), x("NC")
         ),
-        adc1Pins = setOf(0, 1, 2, 3, 4, 5, 6)
+        adc1Pins = setOf(0, 1, 2, 3, 4, 5, 6),
+        diagram = BoardDiagram(
+            asset = "pinouts/esp32_c6_devkitc_1.svg",
+            width = 960f, height = 1660f, leftX = 64f, rightX = 896f,
+            firstY = 60f, pitch = 100f, credit = "", physicalNumbers = false
+        )
     )
 
     // ESP32-S2-DevKitM-1. VERIFY header order against your board.
@@ -506,7 +504,12 @@ object Boards {
     )
     val PICO_W = BoardDef(
         key = "pico_w", displayName = "Pico W (RP2040)", maker = "Raspberry Pi",
-        leftHeader = PICO_LEFT, rightHeader = PICO_RIGHT, adc1Pins = setOf(26, 27, 28)
+        leftHeader = PICO_LEFT, rightHeader = PICO_RIGHT, adc1Pins = setOf(26, 27, 28),
+        diagram = BoardDiagram(
+            asset = "pinouts/pico_w.svg",
+            width = 828f, height = 2020f, leftX = 64f, rightX = 764f,
+            firstY = 60f, pitch = 100f, credit = "", flipped = true
+        )
     )
     val PICO_2_W = BoardDef(
         key = "pico_2_w", displayName = "Pico 2 W (RP2350)", maker = "Raspberry Pi",

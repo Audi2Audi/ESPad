@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 840" width="700" height="840">
+
+  <defs>
+    <mask id="drill-mask">
+      <rect x="0" y="0" width="700" height="840" fill="white"/>
+      <circle cx="60" cy="80" r="17" fill="black"/>
+      <circle cx="60" cy="180" r="17" fill="black"/>
+      <circle cx="60" cy="280" r="17" fill="black"/>
+      <circle cx="60" cy="380" r="17" fill="black"/>
+      <circle cx="60" cy="480" r="17" fill="black"/>
+      <circle cx="60" cy="580" r="17" fill="black"/>
+      <circle cx="60" cy="680" r="17" fill="black"/>
+      <circle cx="640" cy="80" r="17" fill="black"/>
+      <circle cx="640" cy="180" r="17" fill="black"/>
+      <circle cx="640" cy="280" r="17" fill="black"/>
+      <circle cx="640" cy="380" r="17" fill="black"/>
+      <circle cx="640" cy="480" r="17" fill="black"/>
+      <circle cx="640" cy="580" r="17" fill="black"/>
+      <circle cx="640" cy="680" r="17" fill="black"/>
+    </mask>
+  </defs>
+  <g mask="url(#drill-mask)">
+    <rect x="1" y="1" width="698" height="778" rx="26" fill="#1b1f23" stroke="#0d1012" stroke-width="2"/>
+    <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="4" fill="none">
+      <path d="M 102 80 L 146 124 L 146 640"/>
+      <path d="M 598 80 L 554 124 L 554 640"/>
+    </g>
+    <rect x="27" y="47" width="66" height="66" rx="6" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="180" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="280" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="380" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="480" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="580" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="680" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <rect x="607" y="47" width="66" height="66" rx="6" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="640" cy="180" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="640" cy="280" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="640" cy="380" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="640" cy="480" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="640" cy="580" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="640" cy="680" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <rect x="140.0" y="40" width="420" height="430" rx="12" fill="#cfd6dc" stroke="#8d97a0" stroke-width="3"/>
+    <rect x="150.0" y="50" width="400" height="410" rx="8" fill="none" stroke="#aeb7bf" stroke-width="1.5"/>
+    <circle cx="168.0" cy="442" r="8" fill="#6b747c"/>
+    <text x="350.0" y="213.2" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2b3137" text-anchor="middle">Seeed Studio</text>
+    <text x="350.0" y="245.2" font-family="sans-serif" font-size="20" font-weight="normal" fill="#2b3137" text-anchor="middle">XIAO ESP32-S3</text>
+    <rect x="101.0" y="586.0" width="68" height="68" rx="8" fill="#b8c0c8" stroke="#6c757d" stroke-width="2.5"/>
+    <circle cx="135.0" cy="620" r="19.0" fill="#f0f3f5" stroke="#7d868f" stroke-width="2"/>
+    <circle cx="111.0" cy="596.0" r="4" fill="#495057"/>
+    <circle cx="159.0" cy="596.0" r="4" fill="#495057"/>
+    <circle cx="111.0" cy="644.0" r="4" fill="#495057"/>
+    <circle cx="159.0" cy="644.0" r="4" fill="#495057"/>
+    <text x="135.0" y="574.0" font-family="sans-serif" font-size="18" font-weight="bold" fill="#e9ecef" text-anchor="middle">RST</text>
+    <rect x="531.0" y="586.0" width="68" height="68" rx="8" fill="#b8c0c8" stroke="#6c757d" stroke-width="2.5"/>
+    <circle cx="565.0" cy="620" r="19.0" fill="#f0f3f5" stroke="#7d868f" stroke-width="2"/>
+    <circle cx="541.0" cy="596.0" r="4" fill="#495057"/>
+    <circle cx="589.0" cy="596.0" r="4" fill="#495057"/>
+    <circle cx="541.0" cy="644.0" r="4" fill="#495057"/>
+    <circle cx="589.0" cy="644.0" r="4" fill="#495057"/>
+    <text x="565.0" y="574.0" font-family="sans-serif" font-size="18" font-weight="bold" fill="#e9ecef" text-anchor="middle">BOOT</text>
+  </g>
+  <rect x="195.0" y="675.0" width="310" height="165" rx="26" fill="#d8dee4" stroke="#7d868f" stroke-width="3"/>
+  <rect x="217.0" y="695.0" width="266.0" height="133.0" rx="16" fill="#b8c0c8"/>
+  <line x1="231.0" y1="721.0" x2="469.0" y2="721.0" stroke="#868e96" stroke-width="3"/>
+  <rect x="239.0" y="826.0" width="222.0" height="14" rx="6" fill="#495057"/>
+</svg>
