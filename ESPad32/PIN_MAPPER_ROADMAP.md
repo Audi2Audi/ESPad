@@ -2768,8 +2768,10 @@ only a phone/tablet, with no PC and no code edits.
   over WiFi by "Flash Default" (OTA screen and Settings OTA tab).
 
 **What is missing:**
-- Firmware source is NOT in this repo (delivered as zips, compiled by
-  hand in Arduino IDE). The bundled .bin is a hand-made snapshot that
+- Firmware source was NOT in this repo (delivered as zips, compiled by
+  hand in Arduino IDE). v24 is now in `firmware/` with
+  `firmware/build-firmware.sh` and `.github/workflows/firmware.yml`
+  (written, not yet run). The bundled .bin is a hand-made snapshot that
   can silently drift from the source, and only D1 Mini32 is supported.
 - Every device shares the same default AP SSID/password (see the
   "Future settings feature" note above).
@@ -2784,10 +2786,11 @@ only a phone/tablet, with no PC and no code edits.
    sha256). Bundle the output in `assets/`, attach it to GitHub
    Releases. Removes the manual-snapshot drift.
 2. Firmware: per-device AP name/password (e.g. `ESePAD-XXXX`, WPA2
-   password shown in the app), a serial credential command so the app
-   can send WiFi credentials over the same USB link used to flash,
-   mDNS name, and a version field the app compares with the bundled
-   manifest. Leave Bluetooth provisioning out (S2 and ESP8266 have none).
+   password shown in the app). The serial credential command ALREADY
+   EXISTS: `CMD_WIFI_STA#<ssid>#<pass>` and `CMD_VERSION` both work over
+   USB serial at 115200 (same `handleLine` as TCP), so the in-app
+   flasher can use them as-is. Version comparison against the bundled
+   manifest is app-side only. Leave Bluetooth provisioning out (S2 and ESP8266 have none).
 3. App: first-run screen: join the device AP with `WifiNetworkSpecifier`
    (pin traffic to that network), post credentials, find the device by
    discovery.
