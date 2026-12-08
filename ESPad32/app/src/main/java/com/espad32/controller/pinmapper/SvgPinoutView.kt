@@ -154,6 +154,34 @@ class SvgPinoutView(context: Context) : View(context) {
         return "$t…"
     }
 
+    private val abbreviations = listOf(
+        "direction" to "dir", "Direction" to "Dir", "forward" to "fwd", "Forward" to "Fwd",
+        "reverse" to "rev", "Reverse" to "Rev", "brightness" to "bright", "Brightness" to "Bright",
+        "position" to "pos", "Position" to "Pos", "standby" to "stby", "Standby" to "Stby",
+        "channel" to "ch", "Channel" to "Ch", "enable" to "en", "Enable" to "En"
+    )
+
+    /**
+     * "gpio · function" label that fits [avail]. Shortens only when needed:
+     * first drop a trailing "(...)", then abbreviate common words, then both,
+     * and only then cut with an ellipsis, so neighbouring names stay distinct.
+     */
+    private fun fitRole(gpName: String, role: String, avail: Float): String {
+        fun withPrefix(r: String) = if (gpName.isNotEmpty()) "$gpName · $r" else r
+        val noParens = role.replace(Regex("\\s*\\([^)]*\\)\\s*$"), "").ifBlank { role }
+        var abbr = role
+        abbreviations.forEach { (long, short) -> abbr = abbr.replace(long, short) }
+        var abbrNoParens = noParens
+        abbreviations.forEach { (long, short) -> abbrNoParens = abbrNoParens.replace(long, short) }
+        paint.typeface = Typeface.DEFAULT_BOLD
+        paint.textSize = textPx
+        for (r in listOf(role, noParens, abbr, abbrNoParens)) {
+            val text = withPrefix(r)
+            if (paint.measureText(text) <= avail) return text
+        }
+        return fit(withPrefix(abbrNoParens), avail)
+    }
+
     /** The pins in the art's left and right columns, top to bottom. */
     private fun sides(): Pair<List<BoardPin>, List<BoardPin>> {
         val b = board ?: return emptyList<BoardPin>() to emptyList()
@@ -221,8 +249,7 @@ class SvgPinoutView(context: Context) : View(context) {
         // Menu pill: GPIO name, plus the assigned function if there is one
         val gpName = pin.silkLabel
         val label = when {
-            role != null && gpName.isNotEmpty() -> fit("$gpName · $role", room - 24f * d)
-            role != null -> fit(role, room - 24f * d)
+            role != null -> fitRole(gpName, role, room - 24f * d)
             else -> gpName
         }
         paint.typeface = Typeface.DEFAULT_BOLD
