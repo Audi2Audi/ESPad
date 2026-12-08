@@ -246,32 +246,22 @@ object Boards {
         maker = "AI-Thinker",
         displayName = "ESP32-CAM (AI-Thinker)",
         supportsCamera = true,
+        // The real 8+8 header (pin order from AI-Thinker's datasheet / Components101,
+        // camera end at the top). Camera data pins are not on the header, so they
+        // are not listed. VERIFY which side is which against your board.
         leftHeader = listOf(
-            BoardPin("D0/Y2", 5, PinStatus.RESERVED),
-            BoardPin("D1/Y3", 18, PinStatus.RESERVED),
-            BoardPin("D2/Y4", 19, PinStatus.RESERVED),
-            BoardPin("D3/Y5", 21, PinStatus.RESERVED),
-            BoardPin("D4/Y6", 36, PinStatus.RESERVED),
-            BoardPin("D5/Y7", 39, PinStatus.RESERVED),
-            BoardPin("D6/Y8", 34, PinStatus.RESERVED),
-            BoardPin("D7/Y9", 35, PinStatus.RESERVED),
-            BoardPin("XCLK", 0, PinStatus.RESERVED),
-            BoardPin("PCLK", 22, PinStatus.RESERVED)
+            x("3V3"), g("16", 16, PinStatus.RESERVED), g("0", 0, PinStatus.RESERVED),
+            x("GND"), x("VCC"), g("U0R", 3, PinStatus.UART), g("U0T", 1, PinStatus.UART), x("GND")
         ),
         rightHeader = listOf(
-            BoardPin("VSYNC", 25, PinStatus.RESERVED),
-            BoardPin("HREF", 23, PinStatus.RESERVED),
-            BoardPin("SIOD", 26, PinStatus.RESERVED),
-            BoardPin("SIOC", 27, PinStatus.RESERVED),
-            BoardPin("PWDN", 32, PinStatus.RESERVED),
-            BoardPin("Flash LED", 4, PinStatus.AVAILABLE),
-            BoardPin("Status LED", 33, PinStatus.AVAILABLE),
-            BoardPin("12", 12, PinStatus.STRAPPING),
-            BoardPin("13", 13, PinStatus.AVAILABLE),
-            BoardPin("14", 14, PinStatus.AVAILABLE),
-            BoardPin("15", 15, PinStatus.STRAPPING),
-            BoardPin("2", 2, PinStatus.STRAPPING),
-            BoardPin("16", 16, PinStatus.AVAILABLE)
+            x("5V"), x("GND"), g("12", 12, PinStatus.STRAPPING), g("13", 13),
+            g("15", 15, PinStatus.STRAPPING), g("14", 14),
+            g("2", 2, PinStatus.STRAPPING), g("4 (flash LED)", 4)
+        ),
+        diagram = BoardDiagram(
+            asset = "pinouts/esp32_cam_ai_thinker.svg",
+            width = 900f, height = 1200f, leftX = 124f, rightX = 776f,
+            firstY = 250f, pitch = 100f, credit = "", physicalNumbers = false
         )
     )
 
@@ -293,6 +283,11 @@ object Boards {
             g("21", 21), g("19", 19), g("18", 18), g("5", 5),
             g("TX2 (17)", 17), g("RX2 (16)", 16), g("4", 4),
             g("2", 2, PinStatus.STRAPPING), g("15", 15, PinStatus.STRAPPING), x("GND"), x("3V3")
+        ),
+        diagram = BoardDiagram(
+            asset = "pinouts/doit_esp32_devkit_30pin.svg",
+            width = 1000f, height = 1725f, leftX = 124f, rightX = 876f,
+            firstY = 140f, pitch = 100f, credit = "", physicalNumbers = false
         )
     )
 
@@ -336,6 +331,11 @@ object Boards {
             g("4", 4, PinStatus.RESERVED), g("0", 0, PinStatus.STRAPPING), g("2", 2, PinStatus.STRAPPING),
             g("15", 15, PinStatus.STRAPPING),
             x("GND"), x("GND"), x("GND"), x("GND")
+        ),
+        diagram = BoardDiagram(
+            asset = "pinouts/freenove_esp32_wrover.svg",
+            width = 1000f, height = 2235f, leftX = 124f, rightX = 876f,
+            firstY = 140f, pitch = 100f, credit = "", physicalNumbers = false
         )
     )
 
