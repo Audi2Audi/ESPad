@@ -2871,3 +2871,11 @@ disagree with the real board or the pin list: ESP32-S2 DevKitM-1 (real 21/21,
 art 22/22), D1 Mini32 (art 10/10), ESP32-CAM (list models internal camera
 pins, art shows the 8+8 header), Feather ESP32-S3 (12/16 art, pin list
 unverified), Nano ESP32 (list 14/16, real 15/15).
+
+Update (Dec 8, later): S2 DevKitM-1 (21+21), Nano ESP32 (15+15: B1 and VIN
+added, VIN removed from JP2) and Feather ESP32-S3 (16+12; RX/TX are GPIO38/39;
+NC slots on the 16-pin header need checking on a real board) now have art.
+Still on the drawn diagram: D1 Mini32 (clone has two rows of holes per side,
+needs a double-row mode) and ESP32-CAM (app list holds internal camera pins;
+the real header is 5V, GND, IO12, IO13, IO15, IO14, IO2, IO4 and GND, U0T, U0R,
+VCC, GND, IO0, IO16, 3V3; which side is which needs checking on a board).

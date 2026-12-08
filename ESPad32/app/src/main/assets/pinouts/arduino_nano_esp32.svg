@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1560" width="720" height="1560">
+
+  <defs>
+    </defs>
+  <g>
+    <rect x="1" y="1" width="718" height="1498" rx="26" fill="#006972" stroke="#00464d" stroke-width="2"/>
+    <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="4" fill="none">
+      <path d="M 102 60 L 146 104 L 146 1360"/>
+      <path d="M 618 60 L 574 104 L 574 1360"/>
+    </g>
+    <rect x="27" y="27" width="66" height="66" rx="6" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="160" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="260" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="360" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="460" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="560" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="660" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="760" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="860" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="960" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="1060" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="1160" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="1260" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="1360" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="60" cy="1460" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <rect x="627" y="27" width="66" height="66" rx="6" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="160" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="260" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="360" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="460" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="560" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="660" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="760" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="860" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="960" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="1060" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="1160" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="1260" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="1360" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="660" cy="1460" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <rect x="165.0" y="18" width="390" height="440" rx="12" fill="#2b8a3e" stroke="#1b5e20" stroke-width="3"/>
+    <rect x="185.0" y="95" width="350" height="345" rx="12" fill="#cfd6dc" stroke="#8d97a0" stroke-width="3"/>
+    <rect x="195.0" y="105" width="330" height="325" rx="8" fill="none" stroke="#aeb7bf" stroke-width="1.5"/>
+    <circle cx="213.0" cy="412" r="8" fill="#6b747c"/>
+    <text x="360.0" y="214.8" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2b3137" text-anchor="middle">u-blox</text>
+    <text x="360.0" y="246.8" font-family="sans-serif" font-size="20" font-weight="normal" fill="#2b3137" text-anchor="middle">NORA-W106</text>
+    <text x="360.0" y="278.8" font-family="sans-serif" font-size="20" font-weight="normal" fill="#2b3137" text-anchor="middle">ESP32-S3</text>
+    <rect x="328.0" y="535" width="64" height="64" rx="8" fill="#f8f9fa" stroke="#868e96" stroke-width="2"/>
+    <circle cx="360.0" cy="567" r="16" fill="#69db7c"/>
+    <rect x="319.0" y="729.0" width="82" height="82" rx="8" fill="#b8c0c8" stroke="#6c757d" stroke-width="2.5"/>
+    <circle cx="360.0" cy="770" r="23.0" fill="#f0f3f5" stroke="#7d868f" stroke-width="2"/>
+    <circle cx="329.0" cy="739.0" r="4" fill="#495057"/>
+    <circle cx="391.0" cy="739.0" r="4" fill="#495057"/>
+    <circle cx="329.0" cy="801.0" r="4" fill="#495057"/>
+    <circle cx="391.0" cy="801.0" r="4" fill="#495057"/>
+    <text x="360.0" y="717.0" font-family="sans-serif" font-size="18" font-weight="bold" fill="#e9ecef" text-anchor="middle">RST</text>
+    <rect x="210.0" y="930" width="16" height="24" rx="2" fill="#8d6e63" stroke="#ced4da" stroke-width="2"/>
+    <rect x="295.0" y="930" width="16" height="24" rx="2" fill="#8d6e63" stroke="#ced4da" stroke-width="2"/>
+    <rect x="380.0" y="930" width="16" height="24" rx="2" fill="#8d6e63" stroke="#ced4da" stroke-width="2"/>
+    <rect x="465.0" y="930" width="16" height="24" rx="2" fill="#8d6e63" stroke="#ced4da" stroke-width="2"/>
+    <rect x="210.0" y="976" width="16" height="24" rx="2" fill="#8d6e63" stroke="#ced4da" stroke-width="2"/>
+    <rect x="295.0" y="976" width="16" height="24" rx="2" fill="#8d6e63" stroke="#ced4da" stroke-width="2"/>
+    <rect x="380.0" y="976" width="16" height="24" rx="2" fill="#8d6e63" stroke="#ced4da" stroke-width="2"/>
+    <rect x="465.0" y="976" width="16" height="24" rx="2" fill="#8d6e63" stroke="#ced4da" stroke-width="2"/>
+    <text x="360.0" y="1140" font-family="sans-serif" font-size="22" font-weight="bold" fill="#e9ecef" text-anchor="middle">ARDUINO NANO ESP32</text>
+  </g>
+  <rect x="210.0" y="1400.0" width="300" height="160" rx="26" fill="#d8dee4" stroke="#7d868f" stroke-width="3"/>
+  <rect x="232.0" y="1420.0" width="256.0" height="128.0" rx="16" fill="#b8c0c8"/>
+  <line x1="246.0" y1="1446.0" x2="474.0" y2="1446.0" stroke="#868e96" stroke-width="3"/>
+  <rect x="254.0" y="1546.0" width="212.0" height="14" rx="6" fill="#495057"/>
+</svg>

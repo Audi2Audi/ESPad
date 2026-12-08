@@ -360,7 +360,8 @@ object Boards {
     // Arduino Nano ESP32 (ESP32-S3). Labels are the Arduino names; the
     // GPIO numbers are the real ESP32-S3 ones (D2 = GPIO5, A0 = GPIO1...).
     // Select "by GPIO number" pin numbering in the Arduino IDE so roles
-    // match these GPIOs. B1 is not listed (GPIO uncertain).
+    // match these GPIOs. Lists run USB-end first: JP1 (left) D13..VIN,
+    // JP2 (right) D12..D1/TX, 15 pins each, per Arduino's ABX00083 pinout.
     val ARDUINO_NANO_ESP32 = BoardDef(
         key = "arduino_nano_esp32",
         displayName = "Nano ESP32 (ESP32-S3)",
@@ -369,14 +370,19 @@ object Boards {
             g("D13", 48), x("3V3"), g("B0", 46, PinStatus.STRAPPING),
             g("A0", 1), g("A1", 2), g("A2", 3), g("A3", 4),
             g("A4", 11), g("A5", 12), g("A6", 13), g("A7", 14),
-            x("VBUS"), x("GND"), x("RST")
+            x("VBUS"), g("B1", 0, PinStatus.STRAPPING), x("GND"), x("VIN")
         ),
         rightHeader = listOf(
             g("D12", 47), g("D11", 38), g("D10", 21), g("D9", 18), g("D8", 17),
             g("D7", 10), g("D6", 9), g("D5", 8), g("D4", 7), g("D3", 6), g("D2", 5),
-            x("GND"), x("RST"), g("D0/RX", 44, PinStatus.UART), g("D1/TX", 43, PinStatus.UART), x("VIN")
+            x("GND"), x("RST"), g("D0/RX", 44, PinStatus.UART), g("D1/TX", 43, PinStatus.UART)
         ),
-        adc1Pins = S3_ADC1
+        adc1Pins = S3_ADC1,
+        diagram = BoardDiagram(
+            asset = "pinouts/arduino_nano_esp32.svg",
+            width = 720f, height = 1560f, leftX = 60f, rightX = 660f,
+            firstY = 60f, pitch = 100f, credit = "", physicalNumbers = false, flipped = true
+        )
     )
 
     // Seeed XIAO ESP32-C3: labels are D0-D10, GPIO numbers differ.
@@ -474,24 +480,31 @@ object Boards {
         )
     )
 
-    // Adafruit ESP32-S3 Feather. VERIFY SDA/SCL and header order.
-    // Labels are the silkscreen names; GPIOs are the real S3 numbers.
+    // Adafruit ESP32-S3 Feather. Labels are the silkscreen names; GPIOs are
+    // the real S3 numbers (same Feather pin map as the ESP32-S2 Feather).
+    // Lists run USB-end first: the 16-pin header (left) and 12-pin header
+    // (right). VERIFY the two NC slots on the 16-pin header on your board.
     val ADAFRUIT_FEATHER_ESP32_S3 = BoardDef(
         key = "adafruit_feather_esp32_s3",
         displayName = "Feather ESP32-S3",
         maker = "Adafruit",
         leftHeader = listOf(
-            x("RST"), x("3V3"), x("GND"),
+            x("RST"), x("3V3"), x("NC"), x("GND"),
             g("A0", 18), g("A1", 17), g("A2", 16), g("A3", 15), g("A4", 14), g("A5", 8),
             g("SCK", 36), g("MOSI", 35), g("MISO", 37),
-            g("RX", 44, PinStatus.UART), g("TX", 43, PinStatus.UART)
+            g("RX", 38, PinStatus.UART), g("TX", 39, PinStatus.UART), x("NC")
         ),
         rightHeader = listOf(
             x("BAT"), x("EN"), x("USB"),
             g("D13", 13), g("D12", 12), g("D11", 11), g("D10", 10), g("D9", 9),
             g("D6", 6), g("D5", 5), g("SCL", 4), g("SDA", 3)
         ),
-        adc1Pins = S3_ADC1
+        adc1Pins = S3_ADC1,
+        diagram = BoardDiagram(
+            asset = "pinouts/feather_esp32_s3.svg",
+            width = 900f, height = 1820f, leftX = 64f, rightX = 836f,
+            firstY = 140f, pitch = 100f, credit = "", physicalNumbers = false, flipped = true
+        )
     )
 
     // Raspberry Pi Pico W / Pico 2 W share one 40-pin layout. GP23/24/25/29

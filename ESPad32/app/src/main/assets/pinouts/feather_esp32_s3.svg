@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1820" width="900" height="1820">
+
+  <defs>
+    </defs>
+  <g>
+    <rect x="1" y="1" width="898" height="1758" rx="26" fill="#1a1d21" stroke="#0c0e10" stroke-width="2"/>
+    <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="4" fill="none">
+      <path d="M 106 140 L 150 184 L 150 1620"/>
+      <path d="M 794 140 L 750 184 L 750 1620"/>
+    </g>
+    <circle cx="145" cy="70" r="47" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="755" cy="70" r="47" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="145" cy="1690" r="47" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="755" cy="1690" r="47" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <rect x="31" y="107" width="66" height="66" rx="6" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="240" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="340" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="440" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="540" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="640" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="740" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="840" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="940" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="1040" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="1140" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="64" cy="1240" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <rect x="803" y="107" width="66" height="66" rx="6" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="240" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="340" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="440" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="540" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="640" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="740" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="840" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="940" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="1040" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="1140" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="1240" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="1340" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="1440" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="1540" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <circle cx="836" cy="1640" r="33" fill="#e0b341" stroke="#9c7820" stroke-width="2"/>
+    <rect x="220.0" y="18" width="460" height="155" rx="8" fill="#1c2228"/>
+    <path d="M 238.0 155.0 L 238.0 36.0 L 322.8 36.0 L 322.8 155.0 L 407.6 155.0 L 407.6 36.0 L 492.4 36.0 L 492.4 155.0 L 577.2 155.0 L 577.2 36.0 L 662.0 36.0 L 662.0 155.0" fill="none" stroke="#d4af37" stroke-width="10" stroke-linecap="square" stroke-linejoin="miter"/>
+    <rect x="220.0" y="173" width="460" height="490" rx="12" fill="#cfd6dc" stroke="#8d97a0" stroke-width="3"/>
+    <rect x="230.0" y="183" width="440" height="470" rx="8" fill="none" stroke="#aeb7bf" stroke-width="1.5"/>
+    <circle cx="248.0" cy="635" r="8" fill="#6b747c"/>
+    <text x="450.0" y="372.6" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2b3137" text-anchor="middle">ESPRESSIF</text>
+    <text x="450.0" y="404.6" font-family="sans-serif" font-size="20" font-weight="normal" fill="#2b3137" text-anchor="middle">ESP32-S3-MINI-1</text>
+    <rect x="355.0" y="730" width="190" height="80" rx="8" fill="#f1f3f5" stroke="#868e96" stroke-width="2.5"/>
+    <text x="450.0" y="716" font-family="sans-serif" font-size="16" font-weight="bold" fill="#e9ecef" text-anchor="middle">STEMMA QT</text>
+    <rect x="570.0" y="900" width="58" height="58" rx="8" fill="#f8f9fa" stroke="#868e96" stroke-width="2"/>
+    <circle cx="599.0" cy="929" r="15" fill="#da77f2"/>
+    <rect x="370.0" y="900" width="150" height="140" rx="6" fill="#212529" stroke="#111315" stroke-width="2"/>
+    <rect x="363.0" y="907.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="520.0" y="907.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="363.0" y="927.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="520.0" y="927.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="363.0" y="947.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="520.0" y="947.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="363.0" y="967.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="520.0" y="967.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="363.0" y="987.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="520.0" y="987.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="363.0" y="1007.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="520.0" y="1007.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="363.0" y="1027.0" width="7" height="6" fill="#ced4da"/>
+    <rect x="520.0" y="1027.0" width="7" height="6" fill="#ced4da"/>
+    <text x="445.0" y="976.0" font-family="sans-serif" font-size="15" fill="#adb5bd" text-anchor="middle">MAX17048</text>
+    <rect x="195.0" y="1280" width="185" height="230" rx="10" fill="#f1f3f5" stroke="#868e96" stroke-width="3"/>
+    <text x="288.0" y="1536" font-family="sans-serif" font-size="16" font-weight="bold" fill="#e9ecef" text-anchor="middle">LIPO</text>
+    <rect x="458.0" y="1303.0" width="74" height="74" rx="8" fill="#b8c0c8" stroke="#6c757d" stroke-width="2.5"/>
+    <circle cx="495.0" cy="1340" r="20.7" fill="#f0f3f5" stroke="#7d868f" stroke-width="2"/>
+    <circle cx="468.0" cy="1313.0" r="4" fill="#495057"/>
+    <circle cx="522.0" cy="1313.0" r="4" fill="#495057"/>
+    <circle cx="468.0" cy="1367.0" r="4" fill="#495057"/>
+    <circle cx="522.0" cy="1367.0" r="4" fill="#495057"/>
+    <text x="495.0" y="1291.0" font-family="sans-serif" font-size="18" font-weight="bold" fill="#e9ecef" text-anchor="middle">BOOT</text>
+    <rect x="598.0" y="1303.0" width="74" height="74" rx="8" fill="#b8c0c8" stroke="#6c757d" stroke-width="2.5"/>
+    <circle cx="635.0" cy="1340" r="20.7" fill="#f0f3f5" stroke="#7d868f" stroke-width="2"/>
+    <circle cx="608.0" cy="1313.0" r="4" fill="#495057"/>
+    <circle cx="662.0" cy="1313.0" r="4" fill="#495057"/>
+    <circle cx="608.0" cy="1367.0" r="4" fill="#495057"/>
+    <circle cx="662.0" cy="1367.0" r="4" fill="#495057"/>
+    <text x="635.0" y="1291.0" font-family="sans-serif" font-size="18" font-weight="bold" fill="#e9ecef" text-anchor="middle">RST</text>
+  </g>
+  <rect x="295.0" y="1655.0" width="310" height="165" rx="26" fill="#d8dee4" stroke="#7d868f" stroke-width="3"/>
+  <rect x="317.0" y="1675.0" width="266.0" height="133.0" rx="16" fill="#b8c0c8"/>
+  <line x1="331.0" y1="1701.0" x2="569.0" y2="1701.0" stroke="#868e96" stroke-width="3"/>
+  <rect x="339.0" y="1806.0" width="222.0" height="14" rx="6" fill="#495057"/>
+</svg>
