@@ -2810,7 +2810,7 @@ only a phone/tablet, with no PC and no code edits.
    and native-USB boards, zlib-compressed write at 460800 baud, MD5
    verify) and `flasher/FlasherActivity.kt` (USB-OTG permission, progress,
    optional WiFi credentials sent over serial afterwards), reached from
-   Settings > OTA > "Install firmware over USB". Uses the
+   Settings > Firmware (formerly OTA) > "Install firmware over USB". Uses the
    usb-serial-for-android library via JitPack. Classic ESP32 only; the
    bundled image is `assets/espad_firmware_esp32_merged.bin`.
 5. Optional: Linode page using ESP Web Tools for desktop/Chromebook

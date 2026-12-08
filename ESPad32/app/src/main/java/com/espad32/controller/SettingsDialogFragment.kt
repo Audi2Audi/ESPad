@@ -666,8 +666,17 @@ class SettingsDialogFragment : DialogFragment() {
         val ip = requireContext().getSharedPreferences("ESPad32Prefs", android.content.Context.MODE_PRIVATE)
             .getString("ip", "192.168.4.1") ?: "192.168.4.1"
 
-        addSectionHeader("OTA FIRMWARE UPDATE")
-        addHint("Compile in Arduino IDE → Sketch → Export Compiled Binary (.bin)")
+        addSectionHeader("FIRST INSTALL OVER USB")
+        addHint("New board, or one that won't connect over WiFi? Plug it into your phone with a USB-OTG adapter and flash it here.")
+        val btnUsbFlash = addButton("🔌  Install firmware over USB")
+        btnUsbFlash.setOnClickListener {
+            val ctx = requireContext()
+            ctx.startActivity(android.content.Intent(ctx, com.espad32.controller.flasher.FlasherActivity::class.java))
+        }
+
+        addDivider()
+        addSectionHeader("UPDATE OVER WIFI")
+        addHint("For a board that already runs ESePAD firmware. Compile in Arduino IDE → Sketch → Export Compiled Binary (.bin)")
 
         // ESP32 status
         val tvOtaStatus = TextView(requireContext()).apply {
@@ -750,20 +759,10 @@ class SettingsDialogFragment : DialogFragment() {
         contentArea?.addView(progressBar)
         contentArea?.addView(tvProgress)
 
-        // First install over a USB cable (no WiFi needed)
-        addDivider()
-        addSectionHeader("FIRST INSTALL OVER USB")
-        addHint("New board, or one that won't connect over WiFi? Plug it into your phone with a USB-OTG adapter and flash it here.")
-        val btnUsbFlash = addButton("🔌  Install firmware over USB")
-        btnUsbFlash.setOnClickListener {
-            val ctx = requireContext()
-            ctx.startActivity(android.content.Intent(ctx, com.espad32.controller.flasher.FlasherActivity::class.java))
-        }
-
         // Flash Default — below progress, clearly separate
         addDivider()
         addSectionHeader("RESTORE DEFAULT FIRMWARE")
-        addHint("Flashes the bundled default sketch. Use this to restore factory firmware.")
+        addHint("Flashes the bundled default firmware over WiFi. Use this to restore factory firmware.")
 
         // Board-aware, matching OtaActivity's identical check — the
         // bundled binary was only compiled/verified for specific
