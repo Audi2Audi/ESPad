@@ -2891,3 +2891,12 @@ Added: ESP32 DevKit V1 30-pin, ESP32-DevKitC V4 (same layout as DOIT V1),
 Freenove ESP32-WROVER. ESP-WROVER-KIT skipped for now: its I/O is one 14x2
 header (JP1) plus LCD/camera/JTAG headers, which doesn't fit the one-column
 per side model. Next: firmware for these boards.
+
+Come back to at the end: BBC micro:bit V2 (requested for student use). Not a
+fit for the current pin picker: it has a single edge connector (5 large rings
++ 20 small pins), not two header columns, and the nRF52833 has no WiFi, so
+ESePAD could not reach it over WiFi. It would need its own project: a
+Bluetooth link and micro:bit firmware (MicroPython/MakeCode), plus a new
+edge-connector pin layout in the picker.
+Also pending: art for the 30-pin DevKit, Freenove WROVER and AI-Thinker
+ESP32-CAM (Gemini prompt given); D1 Mini32 needs a double-row mode.
