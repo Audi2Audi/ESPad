@@ -2898,5 +2898,9 @@ fit for the current pin picker: it has a single edge connector (5 large rings
 ESePAD could not reach it over WiFi. It would need its own project: a
 Bluetooth link and micro:bit firmware (MicroPython/MakeCode), plus a new
 edge-connector pin layout in the picker.
-Also pending: art for the 30-pin DevKit, Freenove WROVER and AI-Thinker
-ESP32-CAM (Gemini prompt given); D1 Mini32 needs a double-row mode.
+Board art now done for the 30-pin DevKit, Freenove WROVER and AI-Thinker
+ESP32-CAM (the CAM now lists its real 8+8 header; side order VERIFY).
+D1 Mini32 (Canaduino clone) has two pad rows per side: BoardDef.leftInner /
+rightInner + BoardDiagram.innerLeftX/innerRightX, drawn with two pills per
+row and branch lines (hand-drawn art, d1_mini32.svg). Outer vs inner row
+assignment read from the silkscreen photo: VERIFY on the board.

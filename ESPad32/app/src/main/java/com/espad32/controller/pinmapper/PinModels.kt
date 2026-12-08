@@ -82,9 +82,15 @@ data class BoardDef(
     // Optional manufacturer pinout drawing (SVG in assets) with the pad
     // geometry needed to lay tap targets over it. Boards without one use
     // the drawn PinoutView.
-    val diagram: BoardDiagram? = null
+    val diagram: BoardDiagram? = null,
+    // Boards with a second (inner) pad row beside each header, e.g. the D1
+    // Mini32 clone: leftHeader / rightHeader are then the OUTER rows and
+    // these are the inner rows, same length, listed top to bottom. The
+    // diagram must give innerLeftX / innerRightX.
+    val leftInner: List<BoardPin> = emptyList(),
+    val rightInner: List<BoardPin> = emptyList()
 ) {
-    fun allPins(): List<BoardPin> = leftHeader + rightHeader
+    fun allPins(): List<BoardPin> = leftHeader + rightHeader + leftInner + rightInner
     fun findByGpio(gpio: Int): BoardPin? = allPins().find { it.gpio == gpio }
 }
 
@@ -112,7 +118,12 @@ data class BoardDiagram(
     // board's header lists run USB-end first (Pico, XIAO, Feather, Nano).
     // The view then shows the lists rotated half a turn: the left column
     // is the right list read backwards and vice versa.
-    val flipped: Boolean = false
+    val flipped: Boolean = false,
+    // Two-row boards: x of the inner pad columns (leftX / rightX are the
+    // outer ones). Pads sit on art rows; the app draws two menu pills per
+    // row with a short branch line from each pad.
+    val innerLeftX: Float? = null,
+    val innerRightX: Float? = null
 )
 
 /** A device profile: train, RC car, etc. Mirrors the firmware profile concept. */
@@ -126,44 +137,48 @@ data class DeviceProfile(
 )
 
 object Boards {
+    // WeMos D1 Mini32 clone (Canaduino "D1 Mini ESP32 Minikit"): two pad rows
+    // per side, 10 rows, USB end at the bottom. Read from the board's own
+    // silkscreen (back-of-board photo) and the seller's pinout sheet. Left /
+    // right are as seen from the top; leftHeader / rightHeader are the OUTER
+    // rows and leftInner / rightInner the inner rows (the inner rows are the
+    // original Wemos header). VERIFY outer vs inner against your board.
+    // Flash pins SD0-SD3, CMD and CLK are on the headers but unusable.
     val D1_MINI32 = BoardDef(
         key = "d1_mini32",
         maker = "WeMos / LOLIN",
         displayName = "WeMos D1 Mini32",
         leftHeader = listOf(
-            BoardPin("EN", null, null),
-            BoardPin("VP", 36, PinStatus.INPUT_ONLY),
-            BoardPin("VN", 39, PinStatus.INPUT_ONLY),
-            BoardPin("34", 34, PinStatus.INPUT_ONLY),
-            BoardPin("35", 35, PinStatus.INPUT_ONLY),
-            BoardPin("32", 32, PinStatus.AVAILABLE),
-            BoardPin("33", 33, PinStatus.AVAILABLE),
-            BoardPin("25", 25, PinStatus.AVAILABLE),
-            BoardPin("26", 26, PinStatus.AVAILABLE),
-            BoardPin("27", 27, PinStatus.AVAILABLE),
-            BoardPin("14", 14, PinStatus.AVAILABLE),
-            BoardPin("12", 12, PinStatus.STRAPPING),
-            BoardPin("GND", null, null),
-            BoardPin("13", 13, PinStatus.AVAILABLE)
+            x("GND"), x("NC"), BoardPin("VN", 39, PinStatus.INPUT_ONLY),
+            BoardPin("35", 35, PinStatus.INPUT_ONLY), BoardPin("33", 33, PinStatus.AVAILABLE),
+            BoardPin("34", 34, PinStatus.INPUT_ONLY), BoardPin("14 (TMS)", 14, PinStatus.AVAILABLE),
+            x("NC"), BoardPin("SD2", 9, PinStatus.RESERVED), BoardPin("CMD", 11, PinStatus.RESERVED)
+        ),
+        leftInner = listOf(
+            x("RST"), BoardPin("VP", 36, PinStatus.INPUT_ONLY), BoardPin("26", 26, PinStatus.AVAILABLE),
+            BoardPin("18", 18, PinStatus.AVAILABLE), BoardPin("19", 19, PinStatus.AVAILABLE),
+            BoardPin("23", 23, PinStatus.AVAILABLE), BoardPin("5", 5, PinStatus.AVAILABLE),
+            x("3V3"), BoardPin("13 (TCK)", 13, PinStatus.AVAILABLE), BoardPin("SD3", 10, PinStatus.RESERVED)
+        ),
+        rightInner = listOf(
+            BoardPin("TX0", 1, PinStatus.UART), BoardPin("RX0", 3, PinStatus.UART),
+            BoardPin("22", 22, PinStatus.AVAILABLE), BoardPin("21", 21, PinStatus.AVAILABLE),
+            BoardPin("17", 17, PinStatus.AVAILABLE), BoardPin("16", 16, PinStatus.AVAILABLE),
+            x("GND"), x("VCC (5V)"), BoardPin("15 (TDO)", 15, PinStatus.STRAPPING),
+            BoardPin("SD0", 7, PinStatus.RESERVED)
         ),
         rightHeader = listOf(
-            BoardPin("VIN", null, null),
-            BoardPin("GND", null, null),
-            BoardPin("23", 23, PinStatus.AVAILABLE),
-            BoardPin("22", 22, PinStatus.AVAILABLE),
-            BoardPin("TX0", 1, PinStatus.UART),
-            BoardPin("RX0", 3, PinStatus.UART),
-            BoardPin("21", 21, PinStatus.AVAILABLE),
-            BoardPin("GND", null, null),
-            BoardPin("19", 19, PinStatus.AVAILABLE),
-            BoardPin("18", 18, PinStatus.AVAILABLE),
-            BoardPin("5", 5, PinStatus.AVAILABLE),
-            BoardPin("17", 17, PinStatus.AVAILABLE),
-            BoardPin("16", 16, PinStatus.AVAILABLE),
-            BoardPin("4", 4, PinStatus.AVAILABLE),
-            BoardPin("0", 0, PinStatus.STRAPPING),
-            BoardPin("2", 2, PinStatus.STRAPPING),
-            BoardPin("15", 15, PinStatus.STRAPPING)
+            x("GND"), BoardPin("27", 27, PinStatus.AVAILABLE), BoardPin("25", 25, PinStatus.AVAILABLE),
+            BoardPin("32", 32, PinStatus.AVAILABLE), BoardPin("12 (TDI)", 12, PinStatus.STRAPPING),
+            BoardPin("4", 4, PinStatus.AVAILABLE), BoardPin("0", 0, PinStatus.STRAPPING),
+            BoardPin("2", 2, PinStatus.STRAPPING), BoardPin("SD1", 8, PinStatus.RESERVED),
+            BoardPin("CLK", 6, PinStatus.RESERVED)
+        ),
+        diagram = BoardDiagram(
+            asset = "pinouts/d1_mini32.svg",
+            width = 420f, height = 1260f, leftX = 40f, rightX = 380f,
+            firstY = 160f, pitch = 100f, credit = "", physicalNumbers = false,
+            innerLeftX = 110f, innerRightX = 310f
         )
     )
 

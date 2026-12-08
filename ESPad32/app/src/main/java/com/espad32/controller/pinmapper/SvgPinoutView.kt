@@ -69,14 +69,17 @@ class SvgPinoutView(context: Context) : View(context) {
         // Pad centre sits leftX units in from the art's left edge, which is
         // (w - width*s)/2 from the view edge. Leave room outside it for the
         // dot, a gap and a pill.
-        val sFull = rowDp * d / dg.pitch
+        val two = dg.innerLeftX != null
+        val sFull = rowDp * d * (if (two) 2f else 1f) / dg.pitch
         val outer = 11f * d + 5f * d + pillRoom + 4f * d
         val sFit = (w / 2f - outer) / (dg.width / 2f - dg.leftX)
         s = min(sFull, sFit).coerceAtLeast(0.01f)
         artLeft = (w - dg.width * s) / 2f
         val pitchPx = dg.pitch * s
-        dotR = (pitchPx * 0.42f).coerceIn(5f * d, 15f * d)
-        pillH = (pitchPx * 0.86f).coerceIn(15f * d, 30f * d)
+        val menuPitchPx = if (two) pitchPx / 2f else pitchPx   // two pills per art row on two-row boards
+        dotR = if (two) (pitchPx * 0.2f).coerceIn(5f * d, 10f * d)
+               else (pitchPx * 0.42f).coerceIn(5f * d, 15f * d)
+        pillH = (menuPitchPx * 0.86f).coerceIn(15f * d, 30f * d)
         textPx = (pillH * 0.5f).coerceAtLeast(9f * d)
     }
 
@@ -135,9 +138,24 @@ class SvgPinoutView(context: Context) : View(context) {
             )
         }
         val (leftList, rightList) = sides()
-        val rows = maxOf(leftList.size, rightList.size)
+        val rows = maxOf(leftList.size, rightList.size, b.leftInner.size, b.rightInner.size)
         val leftX = artLeft + dg.leftX * s
         val rightX = artLeft + dg.rightX * s
+        if (dg.innerLeftX != null && dg.innerRightX != null) {
+            // Two pad rows per side: outer pill above, inner pill below, each
+            // with a branch line from its pad.
+            val innerLX = artLeft + dg.innerLeftX * s
+            val innerRX = artLeft + dg.innerRightX * s
+            val off = dg.pitch * s / 4f
+            for (i in 0 until rows) {
+                val rowY = padTop + (dg.firstY + dg.pitch * i) * s
+                b.leftHeader.getOrNull(i)?.let { drawPin(canvas, it, i, leftX, rightX, rowY - off, true, leftX, rowY, leftX) }
+                b.leftInner.getOrNull(i)?.let { drawPin(canvas, it, i, leftX, rightX, rowY + off, true, innerLX, rowY, leftX) }
+                b.rightHeader.getOrNull(i)?.let { drawPin(canvas, it, i, leftX, rightX, rowY - off, false, rightX, rowY, rightX) }
+                b.rightInner.getOrNull(i)?.let { drawPin(canvas, it, i, leftX, rightX, rowY + off, false, innerRX, rowY, rightX) }
+            }
+            return
+        }
         for (i in 0 until rows) {
             val cy = padTop + (dg.firstY + dg.pitch * i) * s
             leftList.getOrNull(i)?.let { drawPin(canvas, it, i, leftX, rightX, cy, true) }
@@ -204,8 +222,16 @@ class SvgPinoutView(context: Context) : View(context) {
         return if (ri >= 0) (total - ri).toString() else pin.silkLabel
     }
 
-    private fun drawPin(canvas: Canvas, pin: BoardPin, row: Int, leftX: Float, rightX: Float, cy: Float, left: Boolean) {
-        val dotX = if (left) leftX else rightX
+    /**
+     * [cy] is the menu pill's centre; the dot sits at ([dotX], [dotY]) on the
+     * pad. On single-row boards they coincide. On two-row boards the pill is
+     * offset from its pad and a branch line joins them; [anchorX] is the outer
+     * pad column the pills line up beside.
+     */
+    private fun drawPin(
+        canvas: Canvas, pin: BoardPin, row: Int, leftX: Float, rightX: Float, cy: Float, left: Boolean,
+        dotX: Float = if (left) leftX else rightX, dotY: Float = cy, anchorX: Float = dotX
+    ) {
         val role = pin.gpio?.let { assigned[it] }
         val (stroke, fill, text) = colorsFor(pin, role != null)
         val numbered = board?.diagram?.physicalNumbers == true
@@ -213,12 +239,12 @@ class SvgPinoutView(context: Context) : View(context) {
         // Dot on the pad, showing the physical pin number
         paint.style = Paint.Style.FILL
         paint.color = fill
-        canvas.drawCircle(dotX, cy, dotR, paint)
+        canvas.drawCircle(dotX, dotY, dotR, paint)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 2f * d
         paint.color = if (selecting && pin.gpio != null && pin.status != PinStatus.INPUT_ONLY && role == null)
             UiStyle.ACCENT else stroke
-        canvas.drawCircle(dotX, cy, dotR, paint)
+        canvas.drawCircle(dotX, dotY, dotR, paint)
         // Numbered boards show the physical pin number in the dot; the rest
         // leave it plain (their names are in the pill, which has more room).
         val num = if (numbered) numberOf(pin) else ""
@@ -227,11 +253,26 @@ class SvgPinoutView(context: Context) : View(context) {
         paint.typeface = Typeface.DEFAULT_BOLD
         paint.textSize = (if (num.length > 2) 0.62f else 0.9f) * dotR
         paint.color = text
-        if (num.isNotEmpty()) canvas.drawText(num, dotX, cy + paint.textSize * 0.35f, paint)
+        if (num.isNotEmpty()) canvas.drawText(num, dotX, dotY + paint.textSize * 0.35f, paint)
 
         // Outside the board, right next to the pin
-        val edge = if (left) dotX - dotR - 5f * d else dotX + dotR + 5f * d
+        val edge = if (left) anchorX - dotR - 5f * d else anchorX + dotR + 5f * d
         val room = if (left) edge - 4f * d else width - 4f * d - edge
+
+        if (dotY != cy || anchorX != dotX) {
+            // Branch line from the pad out to its pill, passing between the
+            // outer pads for an inner-row pin.
+            val dir = if (left) -1f else 1f
+            val branch = Path().apply {
+                moveTo(dotX + dir * dotR, dotY)
+                if (anchorX != dotX) lineTo((dotX + anchorX) / 2f, cy)
+                lineTo(edge, cy)
+            }
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 1.3f * d
+            paint.color = stroke
+            canvas.drawPath(branch, paint)
+        }
 
         val canAssign = pin.gpio != null && pin.status != PinStatus.INPUT_ONLY
         if (!canAssign && role == null) {
@@ -292,6 +333,19 @@ class SvgPinoutView(context: Context) : View(context) {
     private fun pinAt(x: Float, y: Float): BoardPin? {
         val dg = board?.diagram ?: return null
         val b = board ?: return null
+        if (dg.innerLeftX != null) {
+            val halfPx = dg.pitch * s / 2f
+            val k = ((y - padTop - dg.firstY * s) / halfPx + 0.5f).roundToInt()
+            if (k < 0) return null
+            val toLeft = x < width / 2f
+            val list = when {
+                toLeft && k % 2 == 0 -> b.leftHeader
+                toLeft -> b.leftInner
+                k % 2 == 0 -> b.rightHeader
+                else -> b.rightInner
+            }
+            return list.getOrNull(k / 2)
+        }
         val rowPx = dg.pitch * s
         val row = ((y - padTop - dg.firstY * s) / rowPx).roundToInt()
         val (leftList, rightList) = sides()
