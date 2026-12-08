@@ -38,6 +38,7 @@ class ControlsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_controls)
 
+        UiStyle.fitSystemBars(this)
         buttonStorage = ControlButtonStorage(this)
         pinStorage = PinConfigStorage(this)
         customRoleStorage = CustomRoleStorage(this)

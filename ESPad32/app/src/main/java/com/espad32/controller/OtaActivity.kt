@@ -34,6 +34,7 @@ class OtaActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_ota)
 
+        UiStyle.fitSystemBars(this)
         tvStatus     = findViewById(R.id.tvOtaStatus)
         tvInfo       = findViewById(R.id.tvOtaInfo)
         progressBar  = findViewById(R.id.otaProgressBar)

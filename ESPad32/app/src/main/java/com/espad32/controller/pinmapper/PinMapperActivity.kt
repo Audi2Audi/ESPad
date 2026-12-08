@@ -43,6 +43,7 @@ class PinMapperActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pin_mapper)
 
+        UiStyle.fitSystemBars(this)
         storage = PinConfigStorage(this)
         customRoleStorage = CustomRoleStorage(this)
         customProfileStorage = CustomProfileStorage(this)

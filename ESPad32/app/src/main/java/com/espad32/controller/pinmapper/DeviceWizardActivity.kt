@@ -1,5 +1,6 @@
 package com.espad32.controller.pinmapper
 
+import com.espad32.controller.UiStyle
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
@@ -54,6 +55,7 @@ class DeviceWizardActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_device_wizard)
 
+        UiStyle.fitSystemBars(this)
         contentArea = findViewById(R.id.wizardContent)
         tvStep = findViewById(R.id.tvWizardStep)
         profileStorage = CustomProfileStorage(this)

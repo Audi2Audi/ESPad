@@ -21,6 +21,7 @@ class ControllerMappingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_controller_mapping)
 
+        UiStyle.fitSystemBars(this)
         tabButtons  = findViewById(R.id.tabButtons)
         tabAxes     = findViewById(R.id.tabAxes)
         tabAdvanced = findViewById(R.id.tabAdvanced)

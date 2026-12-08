@@ -24,6 +24,7 @@ class LogViewerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_log_viewer)
 
+        UiStyle.fitSystemBars(this)
         tvLog      = findViewById(R.id.tvLog)
         scrollView = findViewById(R.id.scrollView)
 

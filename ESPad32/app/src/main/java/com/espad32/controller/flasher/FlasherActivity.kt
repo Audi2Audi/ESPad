@@ -214,6 +214,7 @@ class FlasherActivity : AppCompatActivity() {
 
         setContentView(ScrollView(this).apply { addView(root) })
 
+        UiStyle.fitSystemBars(this)
         btnFlash.setOnClickListener { startFlash() }
         btnWifi.setOnClickListener { startWifiOnly() }
     }

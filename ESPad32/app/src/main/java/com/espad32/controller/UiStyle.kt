@@ -28,6 +28,20 @@ object UiStyle {
     val WARN_BG = Color.parseColor("#3A2A12")
     val LOG_BG = Color.parseColor("#050E15")
 
+    /**
+     * Keeps an activity's content clear of the status and navigation bars.
+     * Targeting Android 15 draws apps edge to edge, so without this the top
+     * of the screen sits under the clock and notification icons.
+     */
+    fun fitSystemBars(activity: android.app.Activity) {
+        val content = activity.findViewById<View>(android.R.id.content)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+    }
+
     fun dp(ctx: Context, v: Float): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics).toInt()
 
