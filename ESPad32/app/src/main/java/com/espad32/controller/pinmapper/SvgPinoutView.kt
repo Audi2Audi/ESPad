@@ -70,7 +70,7 @@ class SvgPinoutView(context: Context) : View(context) {
         // (w - width*s)/2 from the view edge. Leave room outside it for the
         // dot, a gap and a pill.
         val two = dg.innerLeftX != null
-        val sFull = rowDp * d * (if (two) 2f else 1f) / dg.pitch
+        val sFull = rowDp * d * (if (two) 1.6f else 1f) / dg.pitch   // two-row: ~35dp per pill, so the board is less stretched
         val outer = 11f * d + 5f * d + pillRoom + 4f * d
         val sFit = (w / 2f - outer) / (dg.width / 2f - dg.leftX)
         s = min(sFull, sFit).coerceAtLeast(0.01f)
