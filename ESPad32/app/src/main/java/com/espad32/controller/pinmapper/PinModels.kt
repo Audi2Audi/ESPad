@@ -261,17 +261,18 @@ object Boards {
         maker = "AI-Thinker",
         displayName = "ESP32-CAM (AI-Thinker)",
         supportsCamera = true,
-        // The real 8+8 header (pin order from AI-Thinker's datasheet / Components101,
-        // camera end at the top). Camera data pins are not on the header, so they
-        // are not listed. VERIFY which side is which against your board.
+        // The real 8+8 header, camera end at the top, viewed from the camera
+        // side (pin order and sides per AI-Thinker's datasheet and the Last
+        // Minute Engineers pinout). Camera data pins are not on the header,
+        // so they are not listed.
         leftHeader = listOf(
-            x("3V3"), g("16", 16, PinStatus.RESERVED), g("0", 0, PinStatus.RESERVED),
-            x("GND"), x("VCC"), g("U0R", 3, PinStatus.UART), g("U0T", 1, PinStatus.UART), x("GND")
-        ),
-        rightHeader = listOf(
             x("5V"), x("GND"), g("12", 12, PinStatus.STRAPPING), g("13", 13),
             g("15", 15, PinStatus.STRAPPING), g("14", 14),
             g("2", 2, PinStatus.STRAPPING), g("4 (flash LED)", 4)
+        ),
+        rightHeader = listOf(
+            x("3V3"), g("16", 16, PinStatus.RESERVED), g("0", 0, PinStatus.RESERVED),
+            x("GND"), x("VCC"), g("U0R", 3, PinStatus.UART), g("U0T", 1, PinStatus.UART), x("GND")
         ),
         diagram = BoardDiagram(
             asset = "pinouts/esp32_cam_ai_thinker.svg",
