@@ -396,7 +396,7 @@ class SettingsDialogFragment : DialogFragment() {
                 scanContainer.visibility = android.view.View.VISIBLE
                 scanContainer.removeAllViews()
                 scanContainer.addView(TextView(ctx).apply {
-                    text = "Location permission required. Grant it in Android Settings → Apps → ESPad32 → Permissions → Location"
+                    text = "Location permission required. Grant it in Android Settings → Apps → ESePAD → Permissions → Location"
                     textSize = 11f; setTextColor(0xFFFF6644.toInt()); setPadding(12, 10, 12, 10)
                 })
                 return
@@ -411,7 +411,7 @@ class SettingsDialogFragment : DialogFragment() {
             @Suppress("DEPRECATION")
             val results = wifiManager.scanResults
                 .mapNotNull { it.SSID }
-                .filter { it.isNotEmpty() && it != "ESPad_32" }
+                .filter { it.isNotEmpty() && !it.startsWith("ESePAD") && !it.startsWith("ESPad_") }
                 .distinctBy { it }
                 .sortedBy { it.lowercase() }
             showNetworkList(results)

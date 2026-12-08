@@ -316,7 +316,7 @@ class PinMapperActivity : AppCompatActivity() {
         val json = ProfileExportImport.buildExportJson(this, profile, roles)
         val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(android.content.Intent.EXTRA_SUBJECT, "ESPad device: ${profile.displayName}")
+            putExtra(android.content.Intent.EXTRA_SUBJECT, "ESePAD device: ${profile.displayName}")
             putExtra(android.content.Intent.EXTRA_TEXT, json)
         }
         startActivity(android.content.Intent.createChooser(shareIntent, "Export \"${profile.displayName}\""))

@@ -65,8 +65,8 @@ class LogViewerActivity : AppCompatActivity() {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "ESPad32 Car Log")
-                putExtra(Intent.EXTRA_TEXT, "ESPad32 Controller log file attached.")
+                putExtra(Intent.EXTRA_SUBJECT, "ESePAD Log")
+                putExtra(Intent.EXTRA_TEXT, "ESePAD log file attached.")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(Intent.createChooser(intent, "Share Log"))
@@ -82,7 +82,7 @@ class LogViewerActivity : AppCompatActivity() {
             val logText = CarLogger.getLines().takeLast(200).joinToString("\n")
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "ESPad32 Car Log")
+                putExtra(Intent.EXTRA_SUBJECT, "ESePAD Log")
                 putExtra(Intent.EXTRA_TEXT, logText)
             }
             startActivity(Intent.createChooser(intent, "Share Log"))

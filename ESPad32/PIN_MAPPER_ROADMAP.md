@@ -2774,7 +2774,13 @@ only a phone/tablet, with no PC and no code edits.
   (written, not yet run). The bundled .bin is a hand-made snapshot that
   can silently drift from the source, and only D1 Mini32 is supported.
 - Every device shares the same default AP SSID/password (see the
-  "Future settings feature" note above).
+  "Future settings feature" note above). Renamed from `ESPad_Test` /
+  `espad1234` to `ESePAD` / `ESePAD1234` in firmware v25; devices
+  flashed earlier, and the bundled .bin until it is rebuilt, still
+  broadcast the old name. Internal identifiers (package names,
+  SharedPreferences and NVS namespaces, the `ESPAD_DISCOVER` protocol
+  tokens, the sketch folder name) deliberately keep the old spelling,
+  since renaming them would wipe saved settings or break pairing.
 - No wired first-flash path from the phone. OTA only works once the
   device already runs ESPad firmware.
 - OTA and TCP have no authentication (see Security).

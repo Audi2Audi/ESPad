@@ -8,7 +8,7 @@
   real gap found while reviewing UDP discovery: every device responded
   with the same hardcoded AP_SSID as its "name," so if two+ devices
   were ever on the network at once, discovery's device picker would
-  show entries like "ESPad_Test (192.168.4.1)" / "ESPad_Test
+  show entries like "ESePAD (192.168.4.1)" / "ESePAD
   (192.168.4.2)" — technically distinguishable by IP, but not
   meaningfully by name at all.
 

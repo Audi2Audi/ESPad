@@ -52,7 +52,7 @@ object DeviceDiscovery {
                             val parts = text.split("#")
                             val ip = parts.getOrNull(1)?.takeIf { it.isNotBlank() }
                                 ?: packet.address.hostAddress
-                            val name = parts.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "ESPad device"
+                            val name = parts.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "ESePAD device"
                             if (results.none { it.ip == ip }) {
                                 results.add(FoundDevice(ip, name))
                             }

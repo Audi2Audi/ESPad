@@ -44,7 +44,7 @@
        (a placeholder test tone, not a real train whistle recording).
 
   HOW TO TEST THE WEB UI:
-    1. Connect your PC/phone browser to the ESP32's AP (ESPad_Test) or
+    1. Connect your PC/phone browser to the ESP32's AP (ESePAD) or
        make sure it's on the same network if using STA mode.
     2. Visit http://192.168.4.1:8081 (or whatever IP CMD_WIFI_STATUS
        reports if using STA).
@@ -68,10 +68,10 @@
 #include "webui.h"
 
 #define MAX_ROLES 16
-#define FW_VERSION "24"
+#define FW_VERSION "25"
 
-const char* AP_SSID = "ESPad_Test";
-const char* AP_PASS = "espad1234";
+const char* AP_SSID = "ESePAD";
+const char* AP_PASS = "ESePAD1234";
 const uint16_t TCP_PORT = 4000;
 
 const unsigned long STALE_TIMEOUT_MS = 10000;
@@ -86,7 +86,7 @@ void setup() {
   Serial.begin(115200);
   delay(500);
   Serial.println();
-  Serial.println("=== ESPad Pin Config Test Harness (v11 - device web UI) ===");
+  Serial.println("=== ESePAD Pin Config Test Harness (v11 - device web UI) ===");
   Serial.print("Firmware version: ");
   Serial.println(FW_VERSION);
 
@@ -150,12 +150,12 @@ void loop() {
         tcpClient = newClient;
         lastActivityMillis = millis();
         Serial.println("[TCP] Client connected.");
-        tcpClient.println("Connected to ESPad test harness.");
+        tcpClient.println("Connected to ESePAD test harness.");
       }
     } else {
       WiFiClient rejected = server.available();
       if (rejected) {
-        rejected.println("ESPad busy — another client is connected.");
+        rejected.println("ESePAD busy — another client is connected.");
         rejected.stop();
       }
     }

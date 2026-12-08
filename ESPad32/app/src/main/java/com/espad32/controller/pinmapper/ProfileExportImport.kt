@@ -87,7 +87,7 @@ object ProfileExportImport {
         }
 
         if (!root.has("profile") || !root.has("roles")) {
-            return ImportResult(null, "Missing 'profile' or 'roles' — this doesn't look like an ESPad profile export.")
+            return ImportResult(null, "Missing 'profile' or 'roles' — this doesn't look like an ESePAD profile export.")
         }
 
         val profileObj = root.getJSONObject("profile")
