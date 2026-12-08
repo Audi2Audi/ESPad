@@ -192,7 +192,7 @@ object Boards {
 
     // Future boards get added here as their own BoardDef entries, e.g.:
     // val ESP32_S3_DEVKIT = BoardDef(key = "esp32_s3_devkit",
-        maker = "Espressif", ...)
+    //     maker = "Espressif", ...)
     // val ESP32_C3        = BoardDef(key = "esp32_c3", ...)
 
     // AI-Thinker ESP32-CAM. Unlike every other board here, most of its
