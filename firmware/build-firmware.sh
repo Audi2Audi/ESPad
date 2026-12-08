@@ -56,3 +56,8 @@ JSON
 echo ""
 echo "DONE: $(pwd)/dist/"
 ls -la dist
+
+# Keep the app's bundled "Flash Default" firmware in sync with this build.
+ASSET="../ESPad32/app/src/main/assets/espad_default_firmware.bin"
+cp "dist/espad-fw-v${VERSION}-${CHIP}-app.bin" "$ASSET"
+echo "Updated bundled asset: $ASSET (v$VERSION)"
