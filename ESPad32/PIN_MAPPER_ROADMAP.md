@@ -2886,3 +2886,8 @@ diagram). Camera GPIOs are RESERVED, leaving 0, 2, 12, 13, 14, 15, 32, 33.
 Ideas for more boards: ESP32 DevKit 30-pin (cheap DevKit V1 variant),
 ESP32-DevKitC-32E, ESP32-WROVER-KIT. Custom boards with a user photo as the
 art would need a tap-to-place-pads step; not started.
+
+Added: ESP32 DevKit V1 30-pin, ESP32-DevKitC V4 (same layout as DOIT V1),
+Freenove ESP32-WROVER. ESP-WROVER-KIT skipped for now: its I/O is one 14x2
+header (JP1) plus LCD/camera/JTAG headers, which doesn't fit the one-column
+per side model. Next: firmware for these boards.

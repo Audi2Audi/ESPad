@@ -296,6 +296,16 @@ object Boards {
         )
     )
 
+    // Espressif's ESP32-DevKitC V4 (WROOM-32E and friends): the same 19+19
+    // header as the DOIT DevKit V1, per Espressif's J2/J3 tables, so it reuses
+    // that layout and art. On the WROVER-E variant GPIO16/17 are used by the
+    // PSRAM and must not be assigned.
+    val ESP32_DEVKITC_V4 = ESP32_DEVKIT_V1.copy(
+        key = "esp32_devkitc_v4",
+        displayName = "ESP32-DevKitC V4",
+        maker = "Espressif"
+    )
+
     // Freenove ESP32-WROVER board (from the Freenove 4WD Car Kit): the board
     // that ships with the kit, USB-C uploader, camera ribbon connector, 20 pins
     // per side. Header order read from the board's own labels (USB end at the
@@ -651,7 +661,7 @@ object Boards {
     )
 
     val ALL = listOf(
-        D1_MINI32, ESP32_DEVKIT_V1, ESP32_DEVKIT_30, FREENOVE_ESP32_WROVER, ESP32_CAM_AI_THINKER, ESP32_S3_DEVKIT, ESP32_C3_DEVKIT,
+        D1_MINI32, ESP32_DEVKIT_V1, ESP32_DEVKIT_30, ESP32_DEVKITC_V4, FREENOVE_ESP32_WROVER, ESP32_CAM_AI_THINKER, ESP32_S3_DEVKIT, ESP32_C3_DEVKIT,
         ESP32_C6_DEVKIT, ESP32_S2_DEVKIT,
         ARDUINO_NANO_ESP32, XIAO_ESP32_C3, XIAO_ESP32_S3, ADAFRUIT_FEATHER_ESP32_S3,
         PICO_W, PICO_2_W, D1_MINI_ESP8266, NODEMCU_ESP8266
