@@ -162,31 +162,39 @@ class PinMapperActivity : AppCompatActivity() {
             setPadding(0, 24, 0, 4)
         })
         var selectedBoardKey = Boards.ALL.first().key
-        val boardRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        fun addBoardButton(board: BoardDef, autoSelect: Boolean = false) {
-            val boardBtn = Button(this).apply {
-                text = board.displayName
-                textSize = 11f
-                isAllCaps = false
-                setOnClickListener { selectedBoardKey = board.key }
-            }
-            boardRow.addView(boardBtn)
-            if (autoSelect) selectedBoardKey = board.key
+        val d0 = resources.displayMetrics.density
+        val boardPill = TextView(this).apply {
+            textSize = 15f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setTextColor(UiStyle.ACCENT)
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = (52 * d0).toInt()
+            setPadding((18 * d0).toInt(), 0, (14 * d0).toInt(), 0)
+            background = UiStyle.shape(this@PinMapperActivity, UiStyle.SELECTED, UiStyle.ACCENT, 2f, 40f)
         }
-        BoardResolver.allBoards(this).forEach { board -> addBoardButton(board) }
-        val customBoardBtn = Button(this).apply {
-            text = "+ Custom"
-            textSize = 11f
+        fun refreshBoardPill() {
+            boardPill.text = "${Boards.byKey(selectedBoardKey).displayName}  ▾"
+        }
+        refreshBoardPill()
+        boardPill.setOnClickListener {
+            pickBoardTwoStep(BoardResolver.allBoards(this)) { picked ->
+                selectedBoardKey = picked.key
+                refreshBoardPill()
+            }
+        }
+        container.addView(boardPill)
+        container.addView(Button(this).apply {
+            text = "+ Custom board"
+            textSize = 12f
             isAllCaps = false
             setOnClickListener {
                 showDefineCustomBoardDialog(this@PinMapperActivity) { newBoard ->
-                    addBoardButton(newBoard, autoSelect = true)
+                    selectedBoardKey = newBoard.key
+                    refreshBoardPill()
                     log("Created custom board \"${newBoard.displayName}\".")
                 }
             }
-        }
-        boardRow.addView(customBoardBtn)
-        container.addView(boardRow)
+        })
 
         // Alternative to filling in the form above: paste a profile
         // someone else exported (or one you exported from another
@@ -372,23 +380,183 @@ class PinMapperActivity : AppCompatActivity() {
         return builtIn + custom
     }
 
+    // Two-step board picker: a maker menu (with an unfiltered "All") and
+    // a board menu listing only that maker's boards.
+    private var makerFilter: String = "All"
+
+    private fun makerOf(board: BoardDef): String = board.maker
+
+    private fun availableMakers(all: List<BoardDef>): List<String> {
+        val present = all.map { it.maker }.toSet()
+        val ordered = Boards.MAKER_ORDER.filter { it in present }
+        val rest = present.filter { it !in Boards.MAKER_ORDER }.sorted()
+        return listOf("All") + ordered + rest
+    }
+
     private fun buildBoardTabs() {
         boardTabContainer.removeAllViews()
-        BoardResolver.allBoards(this).forEach { board ->
-            val tab = Button(this).apply {
-                text = board.displayName
-                textSize = 11f
-                isAllCaps = false
-                UiStyle.pill(this, selected = (board.key == currentBoardKey)); setPadding((18 * resources.displayMetrics.density).toInt(), 0, (18 * resources.displayMetrics.density).toInt(), 0)
-                setTextColor(
-                    if (board.key == currentBoardKey) Color.parseColor("#00E5FF")
-                    else Color.parseColor("#8FB3C0")
-                )
-                setOnClickListener { switchBoard(board) }
+        val d = resources.displayMetrics.density
+        val all = BoardResolver.allBoards(this)
+        val makers = availableMakers(all)
+        if (makerFilter !in makers) makerFilter = "All"
+        val current = Boards.byKey(currentBoardKey)
+
+        fun dropdownPill(caption: String, value: String, weight: Float, onClick: () -> Unit): View {
+            val box = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding((18 * d).toInt(), (6 * d).toInt(), (14 * d).toInt(), (6 * d).toInt())
+                minimumHeight = (56 * d).toInt()
+                background = UiStyle.shape(this@PinMapperActivity, UiStyle.SELECTED, UiStyle.ACCENT, 2f, 40f)
+                setOnClickListener { onClick() }
             }
-            val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()).apply { marginEnd = (8 * resources.displayMetrics.density).toInt() }
-            boardTabContainer.addView(tab, params)
+            box.addView(TextView(this).apply {
+                text = caption.uppercase()
+                textSize = 10.5f
+                letterSpacing = 0.1f
+                setTextColor(UiStyle.LABEL)
+            })
+            box.addView(TextView(this).apply {
+                text = "$value  ▾"
+                textSize = 15f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setTextColor(UiStyle.ACCENT)
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            return box.also {
+                boardTabContainer.addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, weight).apply {
+                    marginEnd = (8 * d).toInt()
+                })
+            }
         }
+
+        dropdownPill("Maker", makerFilter, 0.8f) {
+            showChoiceDialog(
+                title = "Board maker",
+                subtitle = "Pick a maker to narrow the board list, or All to see every board",
+                items = makers.map { m ->
+                    val count = if (m == "All") all.size else all.count { it.maker == m }
+                    Triple(m, "$count board${if (count == 1) "" else "s"}", m == makerFilter)
+                }
+            ) { picked ->
+                makerFilter = picked
+                buildBoardTabs()
+                // Jump straight into the board list when a maker has more
+                // than one board and the current board isn't one of them.
+                val inFilter = all.filter { picked == "All" || it.maker == picked }
+                if (picked != "All" && inFilter.none { it.key == currentBoardKey }) {
+                    if (inFilter.size == 1) switchBoard(inFilter[0]) else showBoardChoice(all)
+                }
+            }
+        }
+        dropdownPill("Board", current.displayName, 1.4f) { showBoardChoice(all) }
+    }
+
+    private fun showBoardChoice(all: List<BoardDef>) {
+        val boards = all.filter { makerFilter == "All" || it.maker == makerFilter }
+        showChoiceDialog(
+            title = if (makerFilter == "All") "Board" else "$makerFilter boards",
+            subtitle = "Choose the board this device runs on",
+            items = boards.map { b ->
+                Triple(b.displayName, if (makerFilter == "All") b.maker else "${b.allPins().count { it.gpio != null }} GPIO", b.key == currentBoardKey)
+            }
+        ) { picked ->
+            boards.find { it.displayName == picked }?.let { switchBoard(it) }
+        }
+    }
+
+    /** Maker menu then board menu, for screens that just need "pick a board". */
+    private fun pickBoardTwoStep(all: List<BoardDef>, onPicked: (BoardDef) -> Unit) {
+        val makers = availableMakers(all)
+        showChoiceDialog(
+            title = "Board maker",
+            subtitle = "Pick a maker, or All to see every board",
+            items = makers.map { m ->
+                val count = if (m == "All") all.size else all.count { it.maker == m }
+                Triple(m, "$count board${if (count == 1) "" else "s"}", false)
+            }
+        ) { maker ->
+            val boards = all.filter { maker == "All" || it.maker == maker }
+            showChoiceDialog(
+                title = if (maker == "All") "Board" else "$maker boards",
+                subtitle = "Choose the board this device runs on",
+                items = boards.map { Triple(it.displayName, if (maker == "All") it.maker else "${it.allPins().count { p -> p.gpio != null }} GPIO", false) }
+            ) { name -> boards.find { it.displayName == name }?.let(onPicked) }
+        }
+    }
+
+    /** Generic big-tap-target list chooser (title, subtitle, rows of label/sub/selected). */
+    private fun showChoiceDialog(
+        title: String,
+        subtitle: String,
+        items: List<Triple<String, String, Boolean>>,
+        onPick: (String) -> Unit
+    ) {
+        val d = resources.displayMetrics.density
+        val dialog = AlertDialog.Builder(this).create()
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((16 * d).toInt(), (20 * d).toInt(), (16 * d).toInt(), (12 * d).toInt())
+            UiStyle.card(this, 28f)
+        }
+        col.addView(TextView(this).apply {
+            text = title; textSize = 20f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setTextColor(UiStyle.TEXT)
+        })
+        col.addView(TextView(this).apply {
+            text = subtitle; textSize = 13.5f
+            setTextColor(UiStyle.MUTED)
+            setPadding(0, (4 * d).toInt(), 0, (12 * d).toInt())
+        })
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        items.forEach { (label, sub, selected) ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = (56 * d).toInt()
+                setPadding((20 * d).toInt(), 0, (20 * d).toInt(), 0)
+                if (selected) UiStyle.pill(this, selected = true)
+                else background = UiStyle.shape(this@PinMapperActivity, UiStyle.SURFACE_HI, UiStyle.BORDER_HI, 1f, 22f)
+                setOnClickListener { dialog.dismiss(); onPick(label) }
+            }
+            row.addView(TextView(this).apply {
+                text = label; textSize = 16f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setTextColor(if (selected) UiStyle.ACCENT else UiStyle.TEXT)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            row.addView(TextView(this).apply {
+                text = if (selected) "Selected ✓" else sub
+                textSize = 12.5f
+                setTextColor(UiStyle.MUTED)
+            })
+            list.addView(row, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (8 * d).toInt() })
+        }
+        col.addView(
+            android.widget.ScrollView(this).apply { addView(list) },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        )
+        col.addView(TextView(this).apply {
+            text = "Cancel"; textSize = 16f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(UiStyle.ON_ACCENT)
+            minHeight = (52 * d).toInt()
+            UiStyle.pill(this, filled = true)
+            setOnClickListener { dialog.dismiss() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (6 * d).toInt() })
+
+        dialog.setView(col)
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.92f).toInt(),
+            (resources.displayMetrics.heightPixels * 0.82f).toInt()
+        )
     }
 
     private fun switchBoard(board: BoardDef) {

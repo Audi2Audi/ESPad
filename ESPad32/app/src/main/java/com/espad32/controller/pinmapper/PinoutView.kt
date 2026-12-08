@@ -41,7 +41,7 @@ class PinoutView(context: Context) : View(context) {
         return when {
             inUse -> Triple(UiStyle.ACCENT, c("#04384A"), UiStyle.ACCENT)
             pin.gpio == null -> {
-                if (pin.silkLabel.startsWith("GND")) Triple(c("#5F6A73"), c("#101820"), c("#8FA3AD"))
+                if (pin.silkLabel.contains("GND")) Triple(c("#5F6A73"), c("#101820"), c("#8FA3AD"))
                 else Triple(c("#C96A6A"), c("#2A1416"), c("#E7A3A3"))
             }
             pin.status == PinStatus.STRAPPING -> Triple(UiStyle.WARN, UiStyle.WARN_BG, UiStyle.WARN)

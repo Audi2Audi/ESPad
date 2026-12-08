@@ -75,7 +75,10 @@ data class BoardDef(
     // creation on the S3/C3 boards would reject their actual valid
     // pins, since neither uses the same ADC1 numbering. Defaults to
     // the original ESP32's set for any board that doesn't override it.
-    val adc1Pins: Set<Int> = setOf(32, 33, 34, 35, 36, 39)
+    val adc1Pins: Set<Int> = setOf(32, 33, 34, 35, 36, 39),
+    // Board manufacturer, used by the two-step board picker (maker menu,
+    // then board menu). User-defined boards default to "Custom".
+    val maker: String = "Custom"
 ) {
     fun allPins(): List<BoardPin> = leftHeader + rightHeader
     fun findByGpio(gpio: Int): BoardPin? = allPins().find { it.gpio == gpio }
@@ -94,6 +97,7 @@ data class DeviceProfile(
 object Boards {
     val D1_MINI32 = BoardDef(
         key = "d1_mini32",
+        maker = "WeMos / LOLIN",
         displayName = "WeMos D1 Mini32",
         leftHeader = listOf(
             BoardPin("EN", null, null),
@@ -140,6 +144,7 @@ object Boards {
     // specific board in hand before relying on this for a real build.
     val ESP32_DEVKIT_V1 = BoardDef(
         key = "esp32_devkit_v1",
+        maker = "DOIT",
         displayName = "ESP32 DevKit V1 (38-pin)",
         leftHeader = listOf(
             BoardPin("3V3", null, null),
@@ -186,7 +191,8 @@ object Boards {
     )
 
     // Future boards get added here as their own BoardDef entries, e.g.:
-    // val ESP32_S3_DEVKIT = BoardDef(key = "esp32_s3_devkit", ...)
+    // val ESP32_S3_DEVKIT = BoardDef(key = "esp32_s3_devkit",
+        maker = "Espressif", ...)
     // val ESP32_C3        = BoardDef(key = "esp32_c3", ...)
 
     // AI-Thinker ESP32-CAM. Unlike every other board here, most of its
@@ -201,6 +207,7 @@ object Boards {
     // against your specific board/schematic before relying on this.
     val ESP32_CAM_AI_THINKER = BoardDef(
         key = "esp32_cam_ai_thinker",
+        maker = "AI-Thinker",
         displayName = "ESP32-CAM (AI-Thinker)",
         supportsCamera = true,
         leftHeader = listOf(
@@ -297,6 +304,7 @@ object Boards {
     // standardized family than the original ESP32.
     val ESP32_C3_DEVKIT = BoardDef(
         key = "esp32_c3_devkit",
+        maker = "Espressif",
         displayName = "ESP32-C3 DevKitM-1",
         leftHeader = listOf(
             BoardPin("3V3", null, PinStatus.RESERVED),
@@ -325,7 +333,208 @@ object Boards {
         adc1Pins = setOf(0, 1, 2, 3, 4)
     )
 
-    val ALL = listOf(D1_MINI32, ESP32_DEVKIT_V1, ESP32_CAM_AI_THINKER, ESP32_S3_DEVKIT, ESP32_C3_DEVKIT)
+
+    // ---------------------------------------------------------------
+    // Added Dec 2026: more boards. Pin lists come from each vendor's
+    // published pinout (Arduino docs, Seeed wiki, Espressif dev-kit
+    // guides, Raspberry Pi datasheet, WeMos wiki). Entries marked
+    // VERIFY were assembled from partial sources — check against your
+    // exact board revision before trusting them, same caveat as the
+    // original boards. NOTE: the bundled firmware targets ESP32-family
+    // chips; RP2040/RP2350 (Pico W) and ESP8266 boards are pin
+    // references only until a firmware port exists.
+    // ---------------------------------------------------------------
+    private fun g(label: String, gpio: Int, s: PinStatus = PinStatus.AVAILABLE) = BoardPin(label, gpio, s)
+    private fun x(label: String) = BoardPin(label, null, null)
+    private val S3_ADC1 = setOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+
+    // Arduino Nano ESP32 (ESP32-S3). Labels are the Arduino names; the
+    // GPIO numbers are the real ESP32-S3 ones (D2 = GPIO5, A0 = GPIO1...).
+    // Select "by GPIO number" pin numbering in the Arduino IDE so roles
+    // match these GPIOs. B1 is not listed (GPIO uncertain).
+    val ARDUINO_NANO_ESP32 = BoardDef(
+        key = "arduino_nano_esp32",
+        displayName = "Nano ESP32 (ESP32-S3)",
+        maker = "Arduino",
+        leftHeader = listOf(
+            g("D13", 48), x("3V3"), g("B0", 46, PinStatus.STRAPPING),
+            g("A0", 1), g("A1", 2), g("A2", 3), g("A3", 4),
+            g("A4", 11), g("A5", 12), g("A6", 13), g("A7", 14),
+            x("VBUS"), x("GND"), x("RST")
+        ),
+        rightHeader = listOf(
+            g("D12", 47), g("D11", 38), g("D10", 21), g("D9", 18), g("D8", 17),
+            g("D7", 10), g("D6", 9), g("D5", 8), g("D4", 7), g("D3", 6), g("D2", 5),
+            x("GND"), x("RST"), g("D0/RX", 44, PinStatus.UART), g("D1/TX", 43, PinStatus.UART), x("VIN")
+        ),
+        adc1Pins = S3_ADC1
+    )
+
+    // Seeed XIAO ESP32-C3: labels are D0-D10, GPIO numbers differ.
+    val XIAO_ESP32_C3 = BoardDef(
+        key = "xiao_esp32_c3",
+        displayName = "XIAO ESP32-C3",
+        maker = "Seeed Studio",
+        leftHeader = listOf(
+            g("D0", 2, PinStatus.STRAPPING), g("D1", 3), g("D2", 4), g("D3", 5), g("D4", 6), g("D5", 7),
+            g("D6/TX", 21, PinStatus.UART)
+        ),
+        rightHeader = listOf(
+            x("5V"), x("GND"), x("3V3"),
+            g("D10", 10), g("D9", 9, PinStatus.STRAPPING), g("D8", 8, PinStatus.STRAPPING),
+            g("D7/RX", 20, PinStatus.UART)
+        ),
+        adc1Pins = setOf(0, 1, 2, 3, 4)
+    )
+
+    // Seeed XIAO ESP32-S3 (also the Sense variant's edge pins).
+    val XIAO_ESP32_S3 = BoardDef(
+        key = "xiao_esp32_s3",
+        displayName = "XIAO ESP32-S3",
+        maker = "Seeed Studio",
+        leftHeader = listOf(
+            g("D0", 1), g("D1", 2), g("D2", 3), g("D3", 4), g("D4", 5), g("D5", 6),
+            g("D6/TX", 43, PinStatus.UART)
+        ),
+        rightHeader = listOf(
+            x("5V"), x("GND"), x("3V3"),
+            g("D10", 9), g("D9", 8), g("D8", 7),
+            g("D7/RX", 44, PinStatus.UART)
+        ),
+        adc1Pins = S3_ADC1
+    )
+
+    // ESP32-C6-DevKitC-1 (Wi-Fi 6). Strapping: GPIO4, 5, 8, 9, 15.
+    // GPIO12/13 are native USB. GPIO16/17 are the UART0 pair.
+    val ESP32_C6_DEVKIT = BoardDef(
+        key = "esp32_c6_devkit",
+        displayName = "ESP32-C6 DevKitC-1",
+        maker = "Espressif",
+        leftHeader = listOf(
+            x("3V3"), x("RST"), g("4", 4, PinStatus.STRAPPING), g("5", 5, PinStatus.STRAPPING),
+            g("6", 6), g("7", 7), g("0", 0), g("1", 1), g("8", 8, PinStatus.STRAPPING),
+            g("10", 10), g("11", 11), g("2", 2), g("3", 3), x("5V"), x("GND")
+        ),
+        rightHeader = listOf(
+            x("GND"), g("TX (16)", 16, PinStatus.UART), g("RX (17)", 17, PinStatus.UART),
+            g("15", 15, PinStatus.STRAPPING), g("23", 23), g("22", 22), g("21", 21), g("20", 20),
+            g("19", 19), g("18", 18), g("9", 9, PinStatus.STRAPPING), x("GND"),
+            g("13 (USB D+)", 13, PinStatus.STRAPPING), g("12 (USB D-)", 12, PinStatus.STRAPPING), x("GND")
+        ),
+        adc1Pins = setOf(0, 1, 2, 3, 4, 5, 6)
+    )
+
+    // ESP32-S2-DevKitM-1. VERIFY header order against your board.
+    // Strapping: GPIO0, 45, 46 (46 is input-only). USB: GPIO19/20.
+    val ESP32_S2_DEVKIT = BoardDef(
+        key = "esp32_s2_devkit",
+        displayName = "ESP32-S2 DevKitM-1",
+        maker = "Espressif",
+        leftHeader = listOf(
+            x("3V3"), g("0", 0, PinStatus.STRAPPING), g("1", 1), g("2", 2), g("3", 3), g("4", 4),
+            g("5", 5), g("6", 6), g("7", 7), g("8", 8), g("9", 9), g("10", 10), g("11", 11),
+            g("12", 12), g("13", 13), g("14", 14), g("15", 15), g("16", 16), g("17", 17), x("5V"), x("GND")
+        ),
+        rightHeader = listOf(
+            x("GND"), x("RST"), g("46", 46, PinStatus.INPUT_ONLY), g("45", 45, PinStatus.STRAPPING),
+            g("44 (RX0)", 44, PinStatus.UART), g("43 (TX0)", 43, PinStatus.UART),
+            g("42", 42), g("41", 41), g("40", 40), g("39", 39), g("38", 38), g("37", 37),
+            g("36", 36), g("35", 35), g("34", 34), g("33", 33), g("26", 26), g("21", 21),
+            g("20 (USB D+)", 20, PinStatus.STRAPPING), g("19 (USB D-)", 19, PinStatus.STRAPPING), g("18", 18)
+        ),
+        adc1Pins = S3_ADC1
+    )
+
+    // Adafruit ESP32-S3 Feather. VERIFY SDA/SCL and header order.
+    // Labels are the silkscreen names; GPIOs are the real S3 numbers.
+    val ADAFRUIT_FEATHER_ESP32_S3 = BoardDef(
+        key = "adafruit_feather_esp32_s3",
+        displayName = "Feather ESP32-S3",
+        maker = "Adafruit",
+        leftHeader = listOf(
+            x("RST"), x("3V3"), x("GND"),
+            g("A0", 18), g("A1", 17), g("A2", 16), g("A3", 15), g("A4", 14), g("A5", 8),
+            g("SCK", 36), g("MOSI", 35), g("MISO", 37),
+            g("RX", 44, PinStatus.UART), g("TX", 43, PinStatus.UART)
+        ),
+        rightHeader = listOf(
+            x("BAT"), x("EN"), x("USB"),
+            g("D13", 13), g("D12", 12), g("D11", 11), g("D10", 10), g("D9", 9),
+            g("D6", 6), g("D5", 5), g("SCL", 4), g("SDA", 3)
+        ),
+        adc1Pins = S3_ADC1
+    )
+
+    // Raspberry Pi Pico W / Pico 2 W share one 40-pin layout. GP23/24/25/29
+    // drive the onboard Wi-Fi chip and are not broken out. NOTE: pin
+    // reference only — no firmware port yet (RP2040/RP2350, not ESP32).
+    private val PICO_LEFT = listOf(
+        g("GP0", 0), g("GP1", 1), x("GND"), g("GP2", 2), g("GP3", 3), g("GP4", 4), g("GP5", 5), x("GND"),
+        g("GP6", 6), g("GP7", 7), g("GP8", 8), g("GP9", 9), x("GND"), g("GP10", 10), g("GP11", 11),
+        g("GP12", 12), g("GP13", 13), x("GND"), g("GP14", 14), g("GP15", 15)
+    )
+    private val PICO_RIGHT = listOf(
+        x("VBUS"), x("VSYS"), x("GND"), x("3V3_EN"), x("3V3"), x("ADC_VREF"), g("GP28", 28), x("AGND"),
+        g("GP27", 27), g("GP26", 26), x("RUN"), g("GP22", 22), x("GND"), g("GP21", 21), g("GP20", 20),
+        g("GP19", 19), g("GP18", 18), x("GND"), g("GP17", 17), g("GP16", 16)
+    )
+    val PICO_W = BoardDef(
+        key = "pico_w", displayName = "Pico W (RP2040)", maker = "Raspberry Pi",
+        leftHeader = PICO_LEFT, rightHeader = PICO_RIGHT, adc1Pins = setOf(26, 27, 28)
+    )
+    val PICO_2_W = BoardDef(
+        key = "pico_2_w", displayName = "Pico 2 W (RP2350)", maker = "Raspberry Pi",
+        leftHeader = PICO_LEFT, rightHeader = PICO_RIGHT, adc1Pins = setOf(26, 27, 28)
+    )
+
+    // WeMos / LOLIN D1 Mini (ESP8266). Pin reference only — the bundled
+    // firmware is ESP32. D0/GPIO16 has no PWM. A0 is the single 10-bit
+    // analog input (0-3.2 V), modelled here as virtual GPIO 17.
+    val D1_MINI_ESP8266 = BoardDef(
+        key = "d1_mini_esp8266",
+        displayName = "D1 Mini (ESP8266)",
+        maker = "WeMos / LOLIN",
+        leftHeader = listOf(
+            x("RST"), g("A0", 17, PinStatus.INPUT_ONLY), g("D0", 16), g("D5", 14), g("D6", 12),
+            g("D7", 13), g("D8", 15, PinStatus.STRAPPING), x("3V3")
+        ),
+        rightHeader = listOf(
+            g("TX", 1, PinStatus.UART), g("RX", 3, PinStatus.UART), g("D1", 5), g("D2", 4),
+            g("D3", 0, PinStatus.STRAPPING), g("D4", 2, PinStatus.STRAPPING), x("GND"), x("5V")
+        ),
+        adc1Pins = setOf(17)
+    )
+
+    // NodeMCU v3 / DevKit (ESP8266). Pin reference only. SD0-SD3/CMD/CLK
+    // are the onboard flash lines (GPIO6-11): not usable.
+    val NODEMCU_ESP8266 = BoardDef(
+        key = "nodemcu_esp8266",
+        displayName = "NodeMCU (ESP8266)",
+        maker = "NodeMCU",
+        leftHeader = listOf(
+            g("A0", 17, PinStatus.INPUT_ONLY), x("GND"), x("VIN"),
+            g("SD3", 10, PinStatus.RESERVED), g("SD2", 9, PinStatus.RESERVED), g("SD1", 8, PinStatus.RESERVED),
+            g("CMD", 11, PinStatus.RESERVED), g("SD0", 7, PinStatus.RESERVED), g("CLK", 6, PinStatus.RESERVED),
+            x("GND"), x("3V3"), x("EN"), x("RST")
+        ),
+        rightHeader = listOf(
+            g("D0", 16), g("D1", 5), g("D2", 4), g("D3", 0, PinStatus.STRAPPING),
+            g("D4", 2, PinStatus.STRAPPING), x("3V3"), x("GND"),
+            g("D5", 14), g("D6", 12), g("D7", 13), g("D8", 15, PinStatus.STRAPPING),
+            g("RX", 3, PinStatus.UART), g("TX", 1, PinStatus.UART), x("GND"), x("3V3")
+        ),
+        adc1Pins = setOf(17)
+    )
+
+    val ALL = listOf(
+        D1_MINI32, ESP32_DEVKIT_V1, ESP32_CAM_AI_THINKER, ESP32_S3_DEVKIT, ESP32_C3_DEVKIT,
+        ESP32_C6_DEVKIT, ESP32_S2_DEVKIT,
+        ARDUINO_NANO_ESP32, XIAO_ESP32_C3, XIAO_ESP32_S3, ADAFRUIT_FEATHER_ESP32_S3,
+        PICO_W, PICO_2_W, D1_MINI_ESP8266, NODEMCU_ESP8266
+    )
+
+    /** Board makers in menu order; "Custom" last, only when custom boards exist. */
+    val MAKER_ORDER = listOf("Espressif", "Arduino", "Seeed Studio", "Adafruit", "Raspberry Pi", "WeMos / LOLIN", "DOIT", "AI-Thinker", "NodeMCU")
 
     // Populated by BoardResolver.allBoards(context) as a side effect —
     // lets byKey() (which has no Context available, since Boards is a
