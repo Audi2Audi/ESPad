@@ -2822,12 +2822,14 @@ only a phone/tablet, with no PC and no code edits.
 
 Boards can carry an optional `BoardDiagram`: a board-art SVG in
 `assets/pinouts/` plus pad geometry. `SvgPinoutView` draws the art on the
-app background and puts the same numbered pin dots and function pills as
-`PinoutView` on the real pads. Rows are kept ~44dp apart so they stay
-tappable: on a narrow screen the board fills the width and pills sit on
-the board facing inward, on a wide screen (landscape) pills sit outside it
-like the drawn diagram. Boards without one, or whose SVG fails to load,
-use the drawn `PinoutView`.
+app background. Each pad gets a dot showing the pin's physical number
+(1..N, down the left header and up the right) and a menu pill outside the
+board next to it, showing the GPIO name and the assigned function
+("GP12 · Motor standby"); power/ground pins get a plain name. The art is
+scaled down until the pills fit (but no bigger than ~44dp rows), so on a
+portrait phone rows are ~23dp apart: small tap targets, pinch-zoom would
+help. Boards without one, or whose SVG fails to load, use the drawn
+`PinoutView`.
 
 The Pico 2 W art was made from Raspberry Pi's pinout SVG with a script
 (python, svgelements): crop to the board and drop every shape that isn't

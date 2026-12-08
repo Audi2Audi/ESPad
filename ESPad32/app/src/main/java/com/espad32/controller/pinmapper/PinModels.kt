@@ -103,7 +103,11 @@ data class BoardDiagram(
     val rightX: Float,
     val firstY: Float,
     val pitch: Float,
-    val credit: String
+    val credit: String,
+    // True when the board's pins have physical numbers 1..N running down the
+    // left header then up the right (Pico style). The pin dot then shows that
+    // number and the menu pill carries the GPIO name.
+    val physicalNumbers: Boolean = true
 )
 
 /** A device profile: train, RC car, etc. Mirrors the firmware profile concept. */
