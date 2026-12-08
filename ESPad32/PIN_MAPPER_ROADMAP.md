@@ -2805,6 +2805,14 @@ only a phone/tablet, with no PC and no code edits.
    credentials over serial. Native-USB chips (S3/C3/C6) need a
    different bootloader-entry sequence from CP210x/CH340 boards.
    Interim: link to the esp32tool WebUSB PWA.
+   **Built (unverified, not yet run on hardware):** `flasher/EspFlasher.kt`
+   (ROM bootloader protocol over SLIP: sync, auto-reset for CP210x/CH340
+   and native-USB boards, zlib-compressed write at 460800 baud, MD5
+   verify) and `flasher/FlasherActivity.kt` (USB-OTG permission, progress,
+   optional WiFi credentials sent over serial afterwards), reached from
+   Settings > OTA > "Install firmware over USB". Uses the
+   usb-serial-for-android library via JitPack. Classic ESP32 only; the
+   bundled image is `assets/espad_firmware_esp32_merged.bin`.
 5. Optional: Linode page using ESP Web Tools for desktop/Chromebook
    users, same manifest. Web Serial on Android Chrome is Bluetooth-only
    for now, wired serial depends on Android 17 and device support.

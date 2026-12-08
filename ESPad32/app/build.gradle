@@ -39,4 +39,6 @@ dependencies {
     implementation libs.kotlinx.coroutines.android
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
     implementation 'com.google.code.gson:gson:2.10.1'
+    // USB serial drivers (CP210x, CH340, FTDI, CDC) for the in-app firmware flasher
+    implementation 'com.github.mik3y:usb-serial-for-android:3.8.1'
 }

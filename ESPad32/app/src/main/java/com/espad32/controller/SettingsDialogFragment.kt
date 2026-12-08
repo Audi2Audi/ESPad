@@ -750,6 +750,16 @@ class SettingsDialogFragment : DialogFragment() {
         contentArea?.addView(progressBar)
         contentArea?.addView(tvProgress)
 
+        // First install over a USB cable (no WiFi needed)
+        addDivider()
+        addSectionHeader("FIRST INSTALL OVER USB")
+        addHint("New board, or one that won't connect over WiFi? Plug it into your phone with a USB-OTG adapter and flash it here.")
+        val btnUsbFlash = addButton("🔌  Install firmware over USB")
+        btnUsbFlash.setOnClickListener {
+            val ctx = requireContext()
+            ctx.startActivity(android.content.Intent(ctx, com.espad32.controller.flasher.FlasherActivity::class.java))
+        }
+
         // Flash Default — below progress, clearly separate
         addDivider()
         addSectionHeader("RESTORE DEFAULT FIRMWARE")
