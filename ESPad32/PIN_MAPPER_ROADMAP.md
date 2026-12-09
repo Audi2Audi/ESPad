@@ -2904,3 +2904,16 @@ D1 Mini32 (Canaduino clone) has two pad rows per side: BoardDef.leftInner /
 rightInner + BoardDiagram.innerLeftX/innerRightX, drawn with two pills per
 row and branch lines (hand-drawn art, d1_mini32.svg). Outer vs inner row
 assignment read from the silkscreen photo: VERIFY on the board.
+
+Future development: classroom devices. Phones are not allowed in the
+classroom and tablet policy is unknown, and school Chromebooks may block
+sideloading or the Play Store. Plan: a browser-based controller (served by the
+ESP32 itself or from Linode) with the same pin menus and controls, so any
+device that can join the board's WiFi works with nothing to install; plus the
+Linode web flasher (Chrome Web Serial) for firmware on Chromebooks. The
+Android app stays for places where phones/tablets are allowed. Ask what
+devices the students may use before choosing.
+Play Store release: new personal developer accounts need a closed test with
+12 testers opted in for 14 continuous days before applying for production
+access. The students are the intended testers, so they need Android devices
+that can opt in (see device question above).
