@@ -2,6 +2,28 @@
 
 Status: proposal for discussion. Nothing here is built. Written 2026-12-10.
 
+## Decisions (2026-12-10) - these supersede the web-first parts below
+
+- The browser/web controller is shelved for now. Focus on real apps for
+  Android and iOS.
+- New private repo `Audi2Audi/ESePAD` for one cross-platform app, built with
+  Flutter. Android package name stays `com.esepad.app`. This repo keeps
+  working as the shipping Android app until the new one reaches parity.
+- GitHub Actions is the compiler (Flutter/Gradle cannot be installed in the
+  cloud workspace). Every push builds Android on a Linux runner; iOS builds
+  only on demand (macOS minutes cost 10x). Repo is private, so Pro's included
+  minutes apply (about 300 macOS minutes a month; check the billing page).
+- iOS: unsigned compile checks in CI for now. Pay the Apple Developer fee
+  (99 USD a year) later, close to a finished product, to get TestFlight
+  builds onto the iPad. TestFlight needs the paid membership; an iPad cannot
+  install a downloaded app file like an APK.
+- As a sole proprietor the App Store seller name will be the personal legal
+  name (Apple does not accept trade names for organizations).
+- Play Store: new organization account via D-U-N-S for the sole proprietorship
+  (developer name ESPowersoft); emDroid Browser stays on the old account.
+- Open: Android-only USB flasher plugin, board data as JSON shared by both
+  apps, which boards come first for firmware.
+
 ## Goal
 
 A friendly way for people to build projects with their development boards and
