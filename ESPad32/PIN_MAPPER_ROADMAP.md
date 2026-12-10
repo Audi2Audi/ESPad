@@ -2917,3 +2917,6 @@ Play Store release: new personal developer accounts need a closed test with
 12 testers opted in for 14 continuous days before applying for production
 access. The students are the intended testers, so they need Android devices
 that can opt in (see device question above).
+
+See MULTI_PLATFORM_PLAN.md for the proposed architecture to reach Android, iOS
+(via the browser), Chromebooks and web, and the firmware tiers per board.
