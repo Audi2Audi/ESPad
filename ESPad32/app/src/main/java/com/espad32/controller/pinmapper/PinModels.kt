@@ -363,6 +363,7 @@ object Boards {
     // same caveat as the other boards here.
     val ESP32_S3_DEVKIT = BoardDef(
         key = "esp32_s3_devkit",
+        maker = "Espressif",
         displayName = "ESP32-S3 DevKitC-1",
         leftHeader = listOf(
             x("3V3"), x("3V3"), x("RST"),
